@@ -13,3 +13,6 @@ out/
 .claude/hillclimb/**/progress.txt
 .claude/hillclimb/**/pilot.md
 .DS_Store
+
+# MP4 cuts of the films are for social posts, not for the repo
+docs/screens/*.mp4
