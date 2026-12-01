@@ -20,7 +20,7 @@ Headings, tables, lists and question callouts become a deck as they are. Review 
 
 **Install:** Settings → **Community plugins** → **Browse** → search for **Flashy**. Then open a note with a table or a glossary, add the property `flashy: true` and run **Flashy: Review cards in the current note**.
 
-[Every format and setting](docs/reference.md) · [Changelog](CHANGELOG.md)
+[Website](https://dimagious.github.io/flashidian/) · [Every format and setting](https://github.com/Dimagious/flashidian/blob/main/docs/reference.md) · [Changelog](https://github.com/Dimagious/flashidian/blob/main/CHANGELOG.md)
 
 ## Why Flashy
 
