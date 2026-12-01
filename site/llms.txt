@@ -1,0 +1,31 @@
+# Flashy
+
+Flashy is an Obsidian plugin (id flashidian) that finds flashcards in notes you
+already have. Headings, tables, lists and question callouts in a note with the
+property flashy: true become a deck as they are; a whole note can be one card;
+the multi-line ? format of the Spaced Repetition plugin works unchanged.
+Review is one card at a time with a tap to flip and a swipe (right when you
+know it, left to see it again), scheduled with FSRS. Besides cards there is a
+quiz, a reverse quiz and Match. Decks can also be made from pasted Quizlet,
+spreadsheet, CSV or list text, and from copied prompts for an assistant of your
+choice. It works on desktop and on phones, in seven languages.
+
+Flashy never writes into the notes that hold the cards. Progress goes to plain
+Markdown files in a Flashy folder of the vault, one log per device, so two
+devices do not conflict. Flashy makes no network requests, calls no model and
+has no analytics. Your Spaced Repetition history does not carry over: Flashy
+keeps its own schedule.
+
+Site: https://dimagious.github.io/flashidian/
+Repository: https://github.com/Dimagious/flashidian
+Community plugin listing: https://community.obsidian.md/plugins/flashidian
+Plugin id: flashidian
+
+## Documentation
+
+- README, what it does and how it looks:
+  https://raw.githubusercontent.com/Dimagious/flashidian/main/README.md
+- Reference, every card format and setting:
+  https://raw.githubusercontent.com/Dimagious/flashidian/main/docs/reference.md
+- Changelog:
+  https://raw.githubusercontent.com/Dimagious/flashidian/main/CHANGELOG.md

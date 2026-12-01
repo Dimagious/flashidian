@@ -6,11 +6,11 @@
        src="https://raw.githubusercontent.com/Dimagious/flashidian/HEAD/docs/banner-light.svg">
 </picture>
 
-[![Latest release](https://img.shields.io/github/v/release/Dimagious/flashidian?color=6f4fe0)](https://github.com/Dimagious/flashidian/releases)
-[![Obsidian 1.13+](https://img.shields.io/badge/Obsidian-1.13%2B-6f4fe0)](https://obsidian.md)
-[![Languages](https://img.shields.io/badge/languages-7-6f4fe0)](#seven-languages)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6f4fe0)](LICENSE)
-[![Buy me a coffee](https://img.shields.io/badge/support-buy%20me%20a%20coffee-6f4fe0)](https://buymeacoffee.com/dimagious)
+[![Latest release](https://img.shields.io/github/v/release/Dimagious/flashidian?color=a8650a)](https://github.com/Dimagious/flashidian/releases)
+[![Obsidian 1.13+](https://img.shields.io/badge/Obsidian-1.13%2B-a8650a)](https://obsidian.md)
+[![Languages](https://img.shields.io/badge/languages-7-a8650a)](#seven-languages)
+[![License: MIT](https://img.shields.io/badge/license-MIT-a8650a)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/support-buy%20me%20a%20coffee-a8650a)](https://buymeacoffee.com/dimagious)
 
 **Your notes are already flashcards.**
 
@@ -18,7 +18,7 @@ Headings, tables, lists and question callouts become a deck as they are. Review 
 
 <img alt="Flashy on a phone: a table of countries and capitals in a note, the same note as a deck with today's cards, a card flipped to its answer, swiped right with a green Got it, the next one swiped left with an orange Again, and the ring at the end of the round" src="https://raw.githubusercontent.com/Dimagious/flashidian/HEAD/docs/screens/hero.gif" width="100%">
 
-**Install:** Settings → **Community plugins** → **Browse** → search for **Flashy**. Until Flashy is listed there, install it with [BRAT](https://github.com/TfTHacker/obsidian42-brat) from `Dimagious/flashidian`. Then open a note with a table or a glossary, add the property `flashy: true` and run **Flashy: Review cards in the current note**.
+**Install:** Settings → **Community plugins** → **Browse** → search for **Flashy**. Then open a note with a table or a glossary, add the property `flashy: true` and run **Flashy: Review cards in the current note**.
 
 [Every format and setting](docs/reference.md) · [Changelog](CHANGELOG.md)
 
@@ -43,7 +43,7 @@ Reviews go to a log in `Flashy/`, one file per device, so two devices never conf
 
 ## Cards from your lecture notes
 
-Copy a ready prompt, paste it with your notes into the assistant you use, and save the reply as a note: it is a deck. Four prompts, for lecture notes, foreign words, a chapter and short notes, each [checked on 24 sample inputs](evals/prompts/). Flashy itself calls no model and sends nothing anywhere.
+Copy a ready prompt, paste it with your notes into the assistant you use, and save the reply as a note: it is a deck. Four prompts, for lecture notes, foreign words, a chapter and short notes, checked with [24 sample inputs](evals/prompts/), six per prompt. Flashy itself calls no model and sends nothing anywhere.
 
 <img alt="On a phone: messy lecture notes on economics, the prompt picker with four kinds of material, a notice that the prompt is copied, the assistant's reply saved as a note of headings, and the deck it makes with Demand on the first card" src="https://raw.githubusercontent.com/Dimagious/flashidian/HEAD/docs/screens/prompt.gif" width="100%">
 

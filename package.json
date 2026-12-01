@@ -14,7 +14,10 @@
     "release:check": "opdk release check && npm run scorecard:check && npm run lint && npm run typecheck && npm run test",
     "e2e": "npm run build && playwright test",
     "eval:prompts": "esbuild evals/prompts/run.ts --bundle --platform=node --format=esm --outfile=.eval/run.mjs --log-level=warning && node .eval/run.mjs",
-    "capture": "npm run build && CAPTURE=1 playwright test e2e/capture.spec.ts --reporter=list && opdk demo"
+    "capture": "npm run build && CAPTURE=1 playwright test e2e/capture.spec.ts --reporter=list && opdk demo",
+    "site:check": "node scripts/site-check.cjs",
+    "site:assemble": "node scripts/assemble-site.cjs",
+    "site:card": "node scripts/social-card.cjs"
   },
   "license": "MIT",
   "author": "Dimagious",
