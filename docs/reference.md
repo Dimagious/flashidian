@@ -20,7 +20,7 @@ The front is the paragraph above a line with only `?` (or `??`), the back is the
 
 Add `flashy: true` to the properties of a note and Flashy finds the cards in it, no special syntax:
 
-- **Headings**: every `### Term` is a card, the text under it (callouts, tables and code included) is the answer. A glossary becomes a deck as it is.
+- **Headings**: every `## Term` is a card, the text under it (callouts, tables and code included) is the answer. A glossary becomes a deck as it is.
 - **Tables**: every row of a table with two or more columns; the first cell is the front.
 - **Lists**: top-level items like `term - definition`, `term: definition` or `**term** definition`.
 
@@ -59,9 +59,9 @@ Moving or renaming a deck keeps its progress: a card is recognised by its text, 
 
 ### Front side and reading aloud
 
-The deck screen chooses what a card shows first: the term, the definition (the term hidden in it, so you recall the term) or a mix. The choice is kept, and the schedule does not change with it.
+The deck screen chooses what a card shows first: the term, the definition (the term hidden in it when the answer is a sentence, so you recall the term) or a mix. The choice is kept, and the schedule does not change with it.
 
-A speaker on the card, or the S key, reads the side in view. Set `flashy-lang: es` (any language code) in a deck's properties for the voice of its terms; answers are read in Russian when they are in Cyrillic, otherwise in English. Reading uses the voices of your system, offline.
+A speaker on the card, or the S key, reads the side in view. Set `flashy-lang: es` (any language code) in a deck's properties for the voice of its terms; answers are read in Russian when they are in Cyrillic, otherwise in English. Reading uses the voices of your system through the Web Speech API.
 
 ### Quiz
 

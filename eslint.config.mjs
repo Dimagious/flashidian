@@ -9,6 +9,9 @@ export default [
       // The prompt eval: a Node script, typechecked by tsconfig.evals.json like e2e/ by tsconfig.e2e.json.
       'evals/**',
       '.eval/**',
+      // The GitHub Pages site and its assembled copy: a static web page, not plugin code. Its build scripts are Node.
+      'site/**',
+      '_site/**',
       'playwright-report/**',
       'test-results/**',
     ],

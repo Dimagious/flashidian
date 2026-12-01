@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashy</title>
+<meta name="description" content="Flashy turns the notes you already have into flashcards for Obsidian: headings, tables, lists and question callouts. Swipe on your phone, FSRS scheduling, nothing written into your notes.">
+<link rel="canonical" href="https://dimagious.github.io/flashidian/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23a8650a'/%3E%3Crect x='8' y='10' width='14' height='15' rx='2.5' fill='%23fff' fill-opacity='.45'/%3E%3Cg transform='rotate(8 18 14.5)'%3E%3Crect x='11' y='7' width='14' height='15' rx='2.5' fill='%23fff'/%3E%3Cpath d='M20.4 8.6 14.2 15.6h3.9l-1.6 5.4 6.2-7.4h-3.9z' fill='%23a8650a'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flashy">
+<meta property="og:url" content="https://dimagious.github.io/flashidian/">
+<meta property="og:title" content="Flashy: your Obsidian notes are already flashcards">
+<meta property="og:description" content="Headings, tables, lists and question callouts become a deck as they are. Review with a tap and a swipe on your phone. Progress lives in a Flashy folder, never in your notes.">
+<meta property="og:image" content="https://dimagious.github.io/flashidian/img/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flashy: your Obsidian notes are already flashcards">
+<meta name="twitter:description" content="Headings, tables, lists and question callouts become a deck as they are. Review with a tap and a swipe on your phone. Progress lives in a Flashy folder, never in your notes.">
+<meta name="twitter:image" content="https://dimagious.github.io/flashidian/img/social-preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Flashy",
+  "alternateName": "flashidian",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Obsidian on Windows, macOS, Linux, iOS and Android",
+  "description": "An Obsidian plugin that turns notes into flashcards: headings, tables, lists, question callouts and the Spaced Repetition format. Swipe review with FSRS scheduling; progress is stored outside the notes.",
+  "url": "https://dimagious.github.io/flashidian/",
+  "downloadUrl": "https://community.obsidian.md/plugins/flashidian",
+  "codeRepository": "https://github.com/Dimagious/flashidian",
+  "license": "https://opensource.org/licenses/MIT",
+  "author": { "@type": "Person", "name": "Dmitriy Yurkin", "url": "https://github.com/Dimagious" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<!--shell:top tab="Flashy"-->
+
+    <main class="note wide" id="note">
+
+      <!-- ============ Flashy.md ============ -->
+      <section class="file" id="flashy" data-title="Flashy" data-path="Flashy">
+        <h1 class="inline-title">Flashy</h1>
+
+        <div class="props" aria-label="Properties">
+          <div class="props-title"><svg><use href="#i-list"/></svg>Properties</div>
+          <div class="prop"><div class="k"><svg><use href="#i-text"/></svg>plugin id</div><div class="v"><code>flashidian</code></div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-tag"/></svg>reads</div><div class="v"><span class="pill">headings</span><span class="pill">tables</span><span class="pill">lists</span><span class="pill">callouts</span><span class="pill">? cards</span></div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-tag"/></svg>modes</div><div class="v"><span class="pill">cards</span><span class="pill">quiz</span><span class="pill">reverse quiz</span><span class="pill">match</span></div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-box"/></svg>languages</div><div class="v">7</div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-box"/></svg>mobile</div><div class="v">yes</div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-hash"/></svg>version</div><div class="v">{{version}} <span class="muted" style="font-size:13px">· Obsidian {{minAppVersion}} or later</span></div></div>
+          <div class="prop"><div class="k"><svg><use href="#i-text"/></svg>license</div><div class="v">MIT</div></div>
+        </div>
+
+        <p class="lede">Your notes are already flashcards.</p>
+        <p>Flashy finds the cards in notes you already have: a glossary of headings, a table, a list, a callout with a question. Review them one card at a time with a tap to flip and a swipe: right when you know it, left to see it again. The notes are never written to. Progress goes to a <code>Flashy</code> folder, and the schedule is <a href="https://github.com/open-spaced-repetition/ts-fsrs">FSRS</a>.</p>
+
+        <div class="actions">
+          <a class="btn primary" href="#install"><svg><use href="#i-plug"/></svg>Install Flashy</a>
+          <a class="btn" href="#formats">See what becomes a card</a>
+          <a class="btn star" href="https://github.com/Dimagious/flashidian"><svg><use href="#i-star"/></svg>Star on GitHub</a>
+        </div>
+
+        <figure class="shot">
+          <img src="img/hero.gif" width="1000" height="620" alt="Flashy on a phone: a table of countries and capitals in a note, the same note as a deck with today's cards, a card flipped to its answer, swiped right with a green Got it, the next one swiped left with an orange Again, and the ring at the end of the round">
+          <figcaption>A note with a table, the deck it makes, two swipes and the end of the round. Obsidian's mobile interface in a phone-sized window, with a demo vault.</figcaption>
+        </figure>
+
+        <h3>What it does</h3>
+        <div class="six">
+          <a href="#formats"><code>No card syntax</code><span>A glossary, a table, a list or a callout is the deck</span></a>
+          <a href="#review"><code>Made for the phone</code><span>One card at a time, a flip, a swipe</span></a>
+          <a href="#progress"><code>Notes stay clean</code><span>No scheduling comments, no IDs in your notes</span></a>
+          <a href="#progress"><code>FSRS</code><span>A schedule that moves with how you answer</span></a>
+          <a href="#paste"><code>Paste a deck</code><span>From Quizlet, a spreadsheet, a CSV file or a list</span></a>
+          <a href="#formats"><code>Spaced Repetition decks</code><span>The multi-line <code>?</code> format opens as it is</span></a>
+        </div>
+      </section>
+
+      <!-- ============ Install.md ============ -->
+      <section class="file" id="install" data-title="Install" data-path="Install">
+        <div class="crumb">Install.md</div>
+        <h2>Install</h2>
+        <ol class="steps">
+          <li><span class="path">Settings<i>›</i>Community plugins<i>›</i>Browse</span></li>
+          <li>Search for <b>Flashy</b>, then <b>Install</b> and <b>Enable</b>.</li>
+          <li>Open a note with a table or a glossary and add the property <code>flashy: true</code>.</li>
+          <li>Open the command palette (<kbd>Ctrl/Cmd</kbd> <kbd>P</kbd>) and run <b>Flashy: Review cards in the current note</b>.</li>
+        </ol>
+        <p>Flashy needs Obsidian {{minAppVersion}} or later and no other plugin. It runs on desktop and on phones.</p>
+        <div class="palette-demo" aria-label="Flashy's commands, as they appear in the command palette">
+          <div class="q">Flashy<span class="caret"></span></div>
+          <ul>
+            <li class="sel"><b>Flashy: Review cards in the current note</b><small>The cards found in the open note</small></li>
+            <li><b>Flashy: Review cards in a folder</b><small>Every note with cards in the folder and its subfolders; also a ribbon button</small></li>
+            <li><b>Flashy: Create a deck from pasted text</b><small>Terms and definitions from Quizlet, a spreadsheet or a list</small></li>
+            <li><b>Flashy: Copy a prompt for making cards</b><small>For lecture notes, foreign words, a chapter or short notes</small></li>
+          </ul>
+        </div>
+        <p class="muted" style="font-size:14px">The command names as the plugin registers them. Also on the <a href="https://community.obsidian.md/plugins/flashidian">plugin listing</a>.</p>
+      </section>
+
+      <!-- ============ Any note is a deck.md ============ -->
+      <section class="file" id="formats" data-title="Any note is a deck" data-path="Any note is a deck">
+        <div class="crumb">Any note is a deck.md</div>
+        <h2>Any note is a deck</h2>
+        <p>Add <code>flashy: true</code> to a note's properties and Flashy finds the cards in it. The note uses one shape: headings if it has any, otherwise tables, otherwise lists, otherwise question callouts. To pick one yourself, set <code>flashy</code> to <code>headings</code>, <code>table</code>, <code>list</code> or <code>callouts</code>.</p>
+        <div class="table-wrap">
+          <table class="cmp">
+            <thead><tr><th>In the note</th><th class="us">What becomes a card</th></tr></thead>
+            <tbody>
+              <tr><td>Headings</td><td data-h="Card" class="us"><span>Every <code>## Term</code> is the front; the text under it, callouts, tables and code included, is the answer</span></td></tr>
+              <tr><td>A table</td><td data-h="Card" class="us"><span>Every row with two or more columns; the first cell is the front</span></td></tr>
+              <tr><td>A list</td><td data-h="Card" class="us"><span>Top-level items like <code>term - definition</code>, <code>term: definition</code> or <code>**term** definition</code></span></td></tr>
+              <tr><td>Question callouts</td><td data-h="Card" class="us"><span>With <code>flashy: callouts</code>, every <code>&gt; [!question] Front</code>; the body is the answer</span></td></tr>
+              <tr><td>The whole note</td><td data-h="Card" class="us"><span>With <code>flashy: note</code>, the note's name on the front and everything below as the answer</span></td></tr>
+              <tr><td><code>?</code> cards</td><td data-h="Card" class="us"><span>The multi-line format of the Spaced Repetition plugin, no property needed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="shot film">
+          <img src="img/formats.gif" width="1000" height="620" loading="lazy" alt="On a phone: a biology glossary whose headings become cards, Nucleus on the front and its definition on the back; a note of question callouts whose questions become cards; and a short note about the octopus that becomes one card with its question on the front">
+          <figcaption>A glossary, question callouts and a whole note as one card.</figcaption>
+        </figure>
+        <h3>The <code>?</code> format</h3>
+        <p>The front is the paragraph above a line with only <code>?</code> (or <code>??</code>), the back is the paragraph below it. Frontmatter, fenced code and the Spaced Repetition plugin's scheduling comments are skipped.</p>
+        <div class="pair">
+          <div class="codeblock" data-code>
+          <div class="bar"><span class="file"><svg><use href="#i-file"/></svg><span>Spanish - Kitchen.md</span></span><button class="copy" type="button">Copy</button></div>
+<pre><code class="yaml-fenced">la cuchara
+?
+spoon</code></pre>
+        </div>
+        </div>
+        <h3>Question callouts</h3>
+        <p>For a question longer than a title, put the answer in a nested callout. Other callouts in the note stay notes.</p>
+        <div class="pair">
+          <div class="codeblock" data-code>
+          <div class="bar"><span class="file"><svg><use href="#i-file"/></svg><span>Stars - The Night Sky.md</span></span><button class="copy" type="button">Copy</button></div>
+<pre><code class="yaml-fenced">&gt; [!question]
+&gt; The Moon always shows Earth the same face.
+&gt; Why?
+&gt; &gt; [!answer]-
+&gt; &gt; It turns once on its axis in the time it takes to go around Earth.</code></pre>
+        </div>
+        </div>
+        <p class="muted" style="font-size:14.5px">Notes with <code>flashy: note</code> in one folder make one deck, named after the folder. A card that two notes share is reviewed once.</p>
+      </section>
+
+      <!-- ============ Review.md ============ -->
+      <section class="file" id="review" data-title="Review" data-path="Review">
+        <div class="crumb">Review.md</div>
+        <h2>Review</h2>
+        <p>Each deck opens on a screen with today's cards, new cards and learned cards. From there you pick a way through it.</p>
+        <div class="table-wrap">
+          <table class="cmp">
+            <thead><tr><th>Mode</th><th class="us">What it does</th></tr></thead>
+            <tbody>
+              <tr><td>Cards</td><td data-h="Does" class="us"><span>Tap or <kbd>Space</kbd> to flip; swipe or the arrow keys to grade; <kbd>Backspace</kbd> undoes the last card</span></td></tr>
+              <tr><td>Quiz</td><td data-h="Does" class="us"><span>Up to 20 questions: the first plain paragraph of an answer, and four terms to pick from</span></td></tr>
+              <tr><td>Reverse quiz</td><td data-h="Does" class="us"><span>The term is the question, the options are four short definitions</span></td></tr>
+              <tr><td>Match</td><td data-h="Does" class="us"><span>Six cards as twelve tiles, terms and definitions; pairs against the clock, with a best time per deck</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Only the cards round changes the schedule. The quizzes and Match leave it alone, because picking an answer is easier than recalling it. At the end of a round Flashy offers the cards you sent left as a practice round, which does not change the schedule either.</p>
+        <figure class="shot film">
+          <img src="img/modes.gif" width="1000" height="620" loading="lazy" alt="On a phone: the deck screen with four modes, a quiz where the right country for a capital turns green, and the Match grid where countries and capitals are tapped in pairs until a new best time">
+          <figcaption>The deck screen, a quiz and Match.</figcaption>
+        </figure>
+        <h3>Front side and reading aloud</h3>
+        <p>The deck screen chooses what a card shows first: the term, the definition (with the term hidden in it when the answer is a sentence, so you recall the term) or a mix. The choice does not change the schedule. A speaker on the card, or the <kbd>S</kbd> key, reads the side in view with your system's voices, through the Web Speech API. Set <code>flashy-lang: es</code> (any language code) in a deck's properties for the voice of its terms.</p>
+        <h3>Start from a note, a folder or a deck list</h3>
+        <ul>
+          <li><b>Review cards in the current note</b>, a command.</li>
+          <li><b>Review cards in a folder</b>, a command and a ribbon button; every note in the folder and its subfolders.</li>
+          <li><b>Review cards with Flashy</b>, in the context menu of a folder.</li>
+          <li>A deck list in any note, one tap to start:</li>
+        </ul>
+        <div class="pair">
+          <div class="codeblock" data-code>
+          <div class="bar"><span>flashy</span><button class="copy" type="button">Copy</button></div>
+<pre><code class="yaml-fenced">```flashy
+folder: Study/Biology
+```</code></pre>
+        </div>
+        </div>
+        <p>Every note with cards in that folder and its subfolders becomes a row with today's count and a learned bar, plus a row for all of them together. The list redraws when the review closes.</p>
+        <figure class="shot">
+          <img src="img/d1-decks.png" width="1200" height="800" loading="lazy" alt="A note named Study with a Flashy deck list in Obsidian's dark theme: an All decks row with 24 cards today, then Biology, Cooking, Geography, Spanish, Stars and Wildlife, each with a learned bar and its count for today">
+          <figcaption>A deck list in a note.</figcaption>
+        </figure>
+        <figure class="shot" style="margin-top:18px">
+          <img src="img/d2-card.png" width="1200" height="800" loading="lazy" alt="The review window on desktop: the definition of a mitochondrion on a card, a progress bar at 1 of 4, and the buttons Again, Answer and Got it">
+          <figcaption>The review window on desktop, with the same buttons as the swipes.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ Progress and sync.md ============ -->
+      <section class="file" id="progress" data-title="Progress and sync" data-path="Progress and sync">
+        <div class="crumb">Progress and sync.md</div>
+        <h2>Progress and sync</h2>
+        <p>Flashy never writes into the notes with your cards. Progress lives in plain Markdown files in a <code>Flashy/</code> folder of your vault (the folder can be changed in settings), so it syncs with Obsidian Sync, iCloud or anything else that syncs notes, and survives reinstalling the plugin.</p>
+        <ul class="keynotes">
+          <li><code>Flashy/log-&lt;device&gt;.md</code><span>Each phone or computer appends its reviews to its own log and never touches another's, so two devices cannot produce a sync conflict. Every device replays all logs.</span></li>
+          <li><code>Flashy/&lt;deck&gt;.md</code><span>One note per deck with its numbers as properties: <code>flashy-total</code>, <code>flashy-new</code>, <code>flashy-due</code>, <code>flashy-learned</code>, <code>flashy-learning</code>. Bases or any other tool that reads properties can use them.</span></li>
+        </ul>
+        <figure class="shot film">
+          <img src="img/untouched.gif" width="1000" height="620" loading="lazy" alt="On a phone: a note of Spanish cards in source mode, a review with a card swiped right, the same note afterwards without a single change, and the deck's progress note in the Flashy folder with its numbers as properties">
+          <figcaption>The note before and after a review: not a character changed.</figcaption>
+        </figure>
+        <p>Moving or renaming a deck keeps its progress: a card is recognised by its text, not by its file. If you edit the front of a card, its history follows the answer.</p>
+        <h3>Scheduling</h3>
+        <p>Flashy schedules with FSRS. Swipe right (got it) and a new card comes back in a few days, then in weeks; swipe left (again) and it comes back tomorrow. New cards are introduced at 20 a day across all decks, a number you can change in settings.</p>
+        <figure class="shot">
+          <img src="img/d5-progress.png" width="1200" height="800" loading="lazy" alt="A deck's progress note in the Flashy folder, showing the properties flashy-deck, flashy-total 10, flashy-new 2, flashy-due 1, flashy-learned 7 and flashy-learning 0">
+          <figcaption>A deck's progress note.</figcaption>
+        </figure>
+        <h3>Coming from Spaced Repetition</h3>
+        <p>Your <code>?</code> decks open as they are, and Flashy leaves the plugin's <code>&lt;!--SR:...--&gt;</code> comments alone, so both plugins can run on the same notes. Flashy keeps its own schedule: your Spaced Repetition history does not carry over.</p>
+      </section>
+
+      <!-- ============ Paste and prompts.md ============ -->
+      <section class="file" id="paste" data-title="Paste and prompts" data-path="Paste and prompts">
+        <div class="crumb">Paste and prompts.md</div>
+        <h2>Paste and prompts</h2>
+        <h3>Paste a deck</h3>
+        <p><b>Create a deck from pasted text</b> takes terms and definitions copied from Quizlet (Export), a spreadsheet, a CSV file or lines like <code>term - definition</code>, and writes a deck note next to the open note.</p>
+        <figure class="shot">
+          <img src="img/d3-quizlet.png" width="1200" height="800" loading="lazy" alt="The New deck from pasted text window: eight tempo terms such as Allegro and Adagio with their definitions pasted in, Cards found 8, the deck name Music - Tempo and a Create deck button">
+          <figcaption>Eight cards found in a pasted Quizlet export.</figcaption>
+        </figure>
+        <h3>Cards from your lecture notes</h3>
+        <p><b>Copy a prompt for making cards</b> (or the rows under <i>Make cards with an assistant</i> in the settings) copies a ready prompt for one kind of material: lecture notes into a glossary, foreign words into cards, a chapter into questions, short notes into one card each. Paste it into the assistant you use, paste your material below it, and put the reply into a note: it is a deck. Four prompts, checked with 24 sample inputs, six per prompt. Flashy itself calls no model and sends nothing anywhere.</p>
+        <figure class="shot film">
+          <img src="img/prompt.gif" width="1000" height="620" loading="lazy" alt="On a phone: messy lecture notes on economics, the prompt picker with four kinds of material, a notice that the prompt is copied, the assistant's reply saved as a note of headings, and the deck it makes with Demand on the first card">
+          <figcaption>Lecture notes, a copied prompt, the reply saved as a note, and the deck.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ Languages.md ============ -->
+      <section class="file" id="languages" data-title="Languages" data-path="Languages">
+        <div class="crumb">Languages.md</div>
+        <h2>Languages</h2>
+        <p>Flashy follows Obsidian's language and falls back to English. Pick another under <b>Language</b> in the settings. Command names change after a restart.</p>
+        <div class="langs">
+          <span class="lang"><b>en</b>English</span><span class="lang"><b>ru</b>Русский</span><span class="lang"><b>es</b>Español</span><span class="lang"><b>de</b>Deutsch</span><span class="lang"><b>fr</b>Français</span><span class="lang"><b>pt</b>Português</span><span class="lang"><b>ja</b>日本語</span>
+        </div>
+      </section>
+
+      <!-- ============ Privacy.md ============ -->
+      <section class="file" id="privacy" data-title="Privacy and network use" data-path="Privacy and network use">
+        <div class="crumb">Privacy and network use.md</div>
+        <h2>Privacy and network use</h2>
+        <ul class="keynotes">
+          <li><code>Network</code><span>Flashy itself makes no network requests. It calls no model and has no account, no server and no analytics.</span></li>
+          <li><code>Your notes</code><span>Never written to. Besides its own files in <code>Flashy/</code>, the one note it creates is a deck from pasted text, when you ask for it.</span></li>
+          <li><code>Progress</code><span>Plain Markdown in the <code>Flashy/</code> folder of your vault. It syncs the way your other notes do.</span></li>
+          <li><code>Reading aloud</code><span>Uses your system's voices through the Web Speech API. Whether a voice works offline depends on the voice.</span></li>
+          <li><code>Prompts</code><span>Copying a prompt puts text on your clipboard. What you paste it into is your choice, and Flashy does not see it.</span></li>
+        </ul>
+      </section>
+
+      <!-- ============ Requirements.md ============ -->
+      <section class="file" id="requirements" data-title="Requirements" data-path="Requirements">
+        <div class="crumb">Requirements.md</div>
+        <h2>Requirements</h2>
+        <ul>
+          <li>Obsidian {{minAppVersion}} or later, on desktop or mobile.</li>
+          <li>Notes with cards in one of the shapes above. No other plugin is needed.</li>
+        </ul>
+        <h3>What it leaves out</h3>
+        <ul class="nope">
+          <li>Your Spaced Repetition history. Flashy keeps its own schedule.</li>
+          <li>A schedule change from the quizzes and Match. Only the cards round counts.</li>
+          <li>Card syntax of its own. There is none to learn.</li>
+          <li>A sync of its own. Progress files sync with whatever syncs your vault.</li>
+        </ul>
+      </section>
+
+      <!-- ============ Questions.md ============ -->
+      <section class="file" id="faq" data-title="Questions" data-path="Questions">
+        <div class="crumb">Questions.md</div>
+        <h2>Questions</h2>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>How do I turn a note into a deck?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>Add <code>flashy: true</code> to its properties and run <b>Flashy: Review cards in the current note</b>. A note in the <code>?</code> format of Spaced Repetition needs no property.</p>
+        </details>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>Will Flashy change my notes?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>No. Reviews go to the <code>Flashy/</code> folder. The notes with your cards are only read.</p>
+        </details>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>Does it work on my phone?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>Yes. It is not desktop-only, and the card, the flip and the swipe are made for a phone. On desktop the same round runs with the keyboard or the buttons.</p>
+        </details>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>Can I use it next to the Spaced Repetition plugin?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>Yes. Flashy reads the same <code>?</code> decks and leaves the plugin's scheduling comments alone. The two keep separate schedules, and the plugin's history does not carry over.</p>
+        </details>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>Do two devices conflict?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>They should not: each device appends to its own log file, and every device replays all of them.</p>
+        </details>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>Is it free?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>Yes, MIT licensed, and the plugin asks for nothing.</p>
+        </details>
+        <details class="callout">
+          <summary class="callout-title"><svg><use href="#i-help"/></svg>How do I report a bug?<svg class="chev"><use href="#i-right"/></svg></summary>
+          <p>Open <a href="https://github.com/Dimagious/flashidian/issues">an issue</a> with your Flashy and Obsidian versions.</p>
+        </details>
+
+        <div class="callout accent support">
+          <div class="callout-title"><svg><use href="#i-star"/></svg>If Flashy is useful to you</div>
+          <p>Flashy is free and made by one developer. A star on GitHub tells others the plugin is worth a look, and a coffee is a way to say thanks.</p>
+          <div class="actions">
+            <a class="btn star" href="https://github.com/Dimagious/flashidian"><svg><use href="#i-star"/></svg>Star on GitHub</a>
+            <a class="btn coffee" href="https://buymeacoffee.com/dimagious"><svg><use href="#i-coffee"/></svg>Buy me a coffee</a>
+          </div>
+        </div>
+
+        <footer class="note-foot">
+          <span>MIT © Dmitriy Yurkin</span>
+          <a href="https://github.com/Dimagious/flashidian">GitHub</a>
+          <a href="https://community.obsidian.md/plugins/flashidian">Plugin listing</a>
+          <a href="https://github.com/Dimagious/flashidian/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://buymeacoffee.com/dimagious">Support the author</a>
+        </footer>
+      </section>
+    </main>
+<!--shell:bottom-->
+</body>
+</html>
