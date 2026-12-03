@@ -35,6 +35,6 @@
   },
   "type": "module",
   "dependencies": {
-    "ts-fsrs": "5.4.2"
+    "ts-fsrs": "6.0.1"
   }
 }
