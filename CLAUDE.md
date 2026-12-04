@@ -11,14 +11,15 @@ Name vs id: `name` must not resemble "Obsidian" (catalog review). So `id` and re
 ## Layout
 
 ```
-src/core   pure: parse (the `?` format), structured (cards from headings, tables, lists, question callouts in notes with a `flashy` property; a whole note as one card), paste (Quizlet, TSV, CSV, list text into pairs), quiz (gist of an answer, masking, multiple choice), session (one round), key (card identity), log (review log format), schedule (FSRS replay, stats, today's queue). Carries the 90 percent coverage gate.
+src/core   pure: parse (the `?` format), structured (cards from headings, tables, lists, question callouts in notes with a `flashy` property; a whole note as one card), paste (Quizlet, TSV, CSV, list text into pairs), quiz (gist of an answer, masking, multiple choice), match (the timed pairs game), side (which face goes first), session (one round), key (card identity), log (review log format), schedule (FSRS replay, stats, today's queue). Carries the 90 percent coverage gate.
 src/app    store (vault I/O: device log, summaries), progress (cards of one review bound to the store), settings (declarative tab)
-src/ui     review modal (deck screen, stack, flip, drag, spring, end-of-round ring), decks-block (the `flashy` code block: deck list), prompts (the copy-prompt picker)
+src/ui     review modal (deck screen, stack, flip, drag, spring, end-of-round ring), decks-block (the `flashy` code block: deck list), prompts (the copy-prompt picker), paste (pasted text into a deck note)
 src/i18n   one file per language (en, ru, es, de, fr, pt, ja), typed as `Strings` (from en.ts); index.ts picks the language
-src/main.ts  commands: review the current note, review a folder (picker, ribbon, folder context menu), copy a prompt
+src/main.ts  commands: review the current note, review a folder (picker, ribbon, folder context menu), paste a deck, copy a prompt
 prompts/   the prompts a user copies (bundled into main.js as text, `build.loader` in opdk.config.mjs); src/ui/prompts.ts lists them
 evals/     the prompt eval: cases, grader (Flashy's parsers + a judge), runner on `claude -p`; out of lint like e2e, typechecked by tsconfig.evals.json
-e2e/       Playwright in real Obsidian: the full review, empty note, phone layout check
+e2e/       Playwright in real Obsidian: review.spec.ts (every mode and card format, the log, phone layout per language), capture.spec.ts (the README films)
+site/      the GitHub Pages site; scripts/ assembles it (assemble-site, plugins-block, social-card) and checks it (site-check)
 ```
 
 `core` imports nothing from Obsidian. The modal is covered by e2e, not by the unit gate.
@@ -31,6 +32,9 @@ npm run release:check                                             # everything i
 npm run e2e                                                       # needs macOS Obsidian; phone screenshots land in .e2e/
 npm run capture                                                   # README films: e2e/capture.spec.ts, then opdk demo -> docs/screens/*.gif
 npx opdk release patch --dry-run                                 # cut a release; push all commits first
+npm run eval:prompts                                              # the prompt eval on `claude -p`: Dmitriy's run
+npm run site:check                                                # the site: links, images, no em or en dash in visible text
+env -u VAULT_PLUGIN npx opdk build --vault <tmp dir> --watch      # dev:vault with an explicit folder; never through VAULT_PLUGIN
 ```
 
 ## Maker and checker
@@ -51,7 +55,7 @@ Flashy-specific rules for both agents:
 
 - Card motion goes through CSS variables (`--flashy-x`, `--flashy-y`, `--flashy-r`, `--flashy-keep`, `--flashy-repeat`) set with `setCssProps`.
 - No `backdrop-filter` and no pseudo-elements on the card faces: both break `backface-visibility` in WebKit (iOS). e2e runs in Chromium, the iPhone in WebKit: anything visual on the card faces (3D flip, backface, layered children) needs a look on the phone before calling it done.
-- The modal carries `data-ignore-swipe`, otherwise Obsidian mobile opens a sidebar on a horizontal swipe. Checked on an iPhone with 0.1.1: swipes no longer open the sidebars.
+- The modal carries `data-ignore-swipe`, otherwise Obsidian mobile opens a sidebar on a horizontal swipe.
 - On the back, a mostly vertical first move releases the pointer so a long answer scrolls (`touch-action: pan-y` on a flipped card).
 - Phone fonts are larger: the three labelled buttons hide their icons under `.is-phone`, or "Answer" is clipped at 390 px.
 - Obsidian's close button sits under the iPhone status bar in a full-screen modal and the desktop emulation does not show it. Flashy hides it (`.modal-close-button` on desktop, `.modal-header-button` on mobile) and draws its own in `.flashy-top` with the safe-area inset.
@@ -65,7 +69,6 @@ Flashy-specific rules for both agents:
 - Match's clock redraws every 100 ms, so e2e `settle` watches `.flashy-match`, not the modal.
 - Every user-visible string lives in `src/i18n/<lang>.ts`. A new string goes into all seven files; `locales.test.ts` fails on a missing key, an empty text, a lost name (Flashy, Quizlet, `folder:`) or a long text left in English. Default language: Obsidian's (`setLanguage("auto", getLanguage())`), English when unsupported; command names change only after a restart.
 - The swipe legend under the card must stay one line in every language: a second line hides behind the card, and `checkLayout` does not see it. The phone test per language measures it.
-- No em dashes anywhere (code, copy, docs). Commits are authored by the developer only, no Claude trailers.
 
 ## Seed vault: the base of tests and demos
 
