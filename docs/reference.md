@@ -20,7 +20,7 @@ The front is the paragraph above a line with only `?` (or `??`), the back is the
 
 Add `flashy: true` to the properties of a note and Flashy finds the cards in it, no special syntax:
 
-- **Headings**: every `## Term` is a card, the text under it (callouts, tables and code included) is the answer. A glossary becomes a deck as it is.
+- **Headings**: every `## Term` is a card, the text under it (callouts, tables and code included) is the answer. A glossary becomes a deck as it is. Deeper headings stay inside the answer.
 - **Tables**: every row of a table with two or more columns; the first cell is the front.
 - **Lists**: top-level items like `term - definition`, `term: definition` or `**term** definition`.
 
@@ -38,6 +38,10 @@ Add `flashy: true` to the properties of a note and Flashy finds the cards in it,
 
 A note uses one shape: headings if it has any, otherwise tables, otherwise lists, otherwise question callouts. To pick one, set `flashy: headings`, `flashy: table`, `flashy: list` or `flashy: callouts`.
 
+**Which heading level makes a card**: `##` by default. Set another level for every note in the settings (*Heading level for cards*, H1 to H6), or for one note with the property `flashy-heading: 3` (a number from 1 to 6; anything else is ignored). Headings of that level are the fronts, the answer runs to the next heading of that level or a higher one, and deeper headings stay inside it. From level 3 down, a title that repeats in the note (several `### Check myself`) gets the nearest higher heading in front of it: `Unit section 1 › Check myself`. Changing the level makes different cards, which start without history.
+
+**Skip headings by name**: the setting *Headings to skip* takes one heading name per line, for example `Summary` or `Check myself`. A heading with that text (whole text, any level, case ignored) and everything under it, up to the next heading of the same or a higher level, is left out of the cards, even from a longer answer. It applies to every shape (headings, tables, lists, question callouts) and to a note that is one card, not to cards in the `?` format. A heading inside fenced code does not count.
+
 **A note as one card**: with `flashy: note` the whole note is one card: its name on the front (or the `flashy-prompt` property, for a question), everything below as the answer. Notes like this in one folder make one deck, named after the folder. Two notes with the same name get their folder on the front. A card that two notes share (a glossary and a deck made from it) is reviewed once.
 
 **Paste a deck**: the command *Create a deck from pasted text* takes terms and definitions copied from Quizlet (Export), a spreadsheet, a CSV file or a list, and writes a deck note next to the open note.
@@ -51,7 +55,7 @@ A note uses one shape: headings if it has any, otherwise tables, otherwise lists
 Flashy never writes into the notes with your cards. Progress lives in plain Markdown files in a `Flashy/` folder of your vault (the folder can be changed in settings), so it syncs with Obsidian Sync, iCloud or anything else that syncs notes, and survives reinstalling the plugin:
 
 - `Flashy/log-<device>.md`: each phone or computer appends its reviews to its own log and never touches another's, so two devices cannot produce a sync conflict. Every device replays all logs.
-- `Flashy/<deck>.md`: one note per deck (`Flashy/<folder> (notes).md` for a folder of one-card notes) with its numbers as properties (`flashy-total`, `flashy-new`, `flashy-due`, `flashy-learned`, `flashy-learning`), for Bases or any other tool that reads properties.
+- `Flashy/<note> (Flashy).md`: one note per deck (`Flashy/<folder> (notes).md` for a folder of one-card notes) with its numbers as properties (`flashy-total`, `flashy-new`, `flashy-due`, `flashy-learned`, `flashy-learning`), for Bases or any other tool that reads properties. The suffix keeps the summary from sharing a name with your note, so a link like `[[My note]]` never resolves to it. Earlier versions named it `Flashy/<note>.md`: Flashy renames such a file the next time the deck's progress is written, and queries that read it by path need the new name.
 
 Moving or renaming a deck keeps its progress: a card is recognised by its text, not by its file. If you edit the front of a card, its history follows the answer.
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { deckNote, parsePasted } from "./paste";
 import { parseCards } from "./parse";
-import { modeOf, noteCard, noteFront, parseStructured } from "./structured";
+import { cardIds } from "./key";
+import { levelOf, modeOf, noteCard, noteFront, parseStructured, skipList } from "./structured";
 
 describe("modeOf", () => {
     it("reads the flashy property", () => {
@@ -205,5 +206,211 @@ describe("a note as one card", () => {
         expect(noteCard("# Summary\ntext", "Osmosis", "Osmosis")?.back).toBe("# Summary\ntext");
         expect(noteCard("---\nflashy: note\n---\n# Osmosis\n", "Osmosis", "Osmosis")).toBeNull();
         expect(noteCard("text", " ", "x")).toBeNull();
+    });
+});
+
+describe("levelOf and skipList", () => {
+    it("reads a level from a number or a numeric string, 1 to 6", () => {
+        expect(levelOf(3)).toBe(3);
+        expect(levelOf("4")).toBe(4);
+        expect(levelOf(" 6 ")).toBe(6);
+        for (const bad of [0, 7, 2.5, "x", "", "3a", true, null, undefined, [2]]) expect(levelOf(bad)).toBeNull();
+    });
+
+    it("splits the setting text into trimmed names without empty lines", () => {
+        expect(skipList(" Summary \r\n\n  Check myself\n")).toEqual(["Summary", "Check myself"]);
+        expect(skipList("")).toEqual([]);
+    });
+});
+
+describe("heading level", () => {
+    const note = [
+        "---",
+        "flashy: true",
+        "---",
+        "# Unit 1",
+        "",
+        "## Section 1",
+        "",
+        "### Check myself",
+        "",
+        "Answer one.",
+        "",
+        "#### Detail",
+        "",
+        "Deep detail.",
+        "",
+        "### Key terms",
+        "",
+        "Terms one.",
+        "",
+        "## Section 2",
+        "",
+        "### Check myself",
+        "",
+        "Answer two.",
+        "",
+        "### Unique",
+        "",
+        "Only here.",
+        "",
+        "# Unit 2",
+        "",
+        "## Section 1",
+        "",
+        "Back of a repeated level 2 front.",
+    ].join("\n");
+
+    it("level 2 is exactly what it was: same fronts, backs and lines (history stays)", () => {
+        const expected = [
+            { front: "Section 1", back: "### Check myself\n\nAnswer one.\n\n#### Detail\n\nDeep detail.\n\n### Key terms\n\nTerms one.", line: 5 },
+            { front: "Section 2", back: "### Check myself\n\nAnswer two.\n\n### Unique\n\nOnly here.", line: 19 },
+            { front: "Section 1", back: "Back of a repeated level 2 front.", line: 31 },
+        ];
+        expect(parseStructured(note, "headings")).toEqual(expected);
+        expect(parseStructured(note, "headings", { level: 2 })).toEqual(expected);
+        expect(parseStructured(note, "auto")).toEqual(expected);
+        expect(parseStructured(note, "headings", { level: 9 })).toEqual(expected);
+    });
+
+    it("level 3 makes cards of ###, deeper headings stay in the back, repeats get their section", () => {
+        const cards = parseStructured(note, "headings", { level: 3 });
+        expect(cards.map((c) => c.front)).toEqual(["Section 1 › Check myself", "Key terms", "Section 2 › Check myself", "Unique"]);
+        expect(cards[0]?.back).toBe("Answer one.\n\n#### Detail\n\nDeep detail.");
+        expect(cards[1]?.back).toBe("Terms one.");
+        expect(cards[3]?.line).toBe(25);
+    });
+
+    it("auto takes the same level", () => {
+        expect(parseStructured(note, "auto", { level: 3 }).map((c) => c.front)).toContain("Unique");
+        expect(parseStructured("## Only twos\n\ntext", "auto", { level: 3 })).toEqual([]);
+    });
+
+    it("level 1 ends at the next # and keeps ## in the back", () => {
+        const cards = parseStructured(note, "headings", { level: 1 });
+        expect(cards.map((c) => c.front)).toEqual(["Unit 1", "Unit 2"]);
+        expect(cards[0]?.back.startsWith("## Section 1")).toBe(true);
+    });
+
+    it("a repeat with the same parent, or none, is left to the key suffixes", () => {
+        const md = "# A\n\n### Q\n\none\n\n### Q\n\ntwo\n";
+        const cards = parseStructured(md, "headings", { level: 3 });
+        expect(cards.map((c) => c.front)).toEqual(["A › Q", "A › Q"]);
+        expect(cardIds(cards).map((c) => c.key)[1]?.endsWith("-2")).toBe(true);
+        const orphan = parseStructured("### Q\n\none\n\n### Q\n\ntwo\n", "headings", { level: 3 });
+        expect(orphan.map((c) => c.front)).toEqual(["Q", "Q"]);
+    });
+
+    it("the nearest higher heading names the card, whichever level it has", () => {
+        const md = "# Top\n\n## Mid\n\n#### Q\n\none\n\n## Other\n\n#### Q\n\ntwo\n";
+        expect(parseStructured(md, "headings", { level: 4 }).map((c) => c.front)).toEqual(["Mid › Q", "Other › Q"]);
+    });
+});
+
+describe("skipped headings", () => {
+    const md = [
+        "---",
+        "flashy: true",
+        "---",
+        "## Keep",
+        "",
+        "Kept answer.",
+        "",
+        "### Hint",
+        "",
+        "Cut me.",
+        "",
+        "Still the hint.",
+        "",
+        "More of the keeper.",
+        "",
+        "## Summary",
+        "",
+        "Not a card.",
+        "",
+        "### Inside summary",
+        "",
+        "Gone too.",
+        "",
+        "## Last",
+        "",
+        "Last answer.",
+    ].join("\n");
+
+    it("a skipped card-level heading is no card, its section goes up to the next heading of its level", () => {
+        const cards = parseStructured(md, "headings", { skip: ["Summary"] });
+        expect(cards.map((c) => c.front)).toEqual(["Keep", "Last"]);
+        expect(cards[1]?.line).toBe(23);
+    });
+
+    it("a skipped deeper heading is cut out of the back, the rest of the back stays", () => {
+        const cards = parseStructured(md, "headings", { skip: ["hint"] });
+        expect(cards[0]?.back).toBe("Kept answer.");
+        const open = parseStructured("## Keep\n\nA.\n\n### Hint\n\nCut.\n\n#### Deeper\n\nCut too.\n\n### Next\n\nKept.", "headings", { skip: ["Hint"] });
+        expect(open[0]?.back).toBe("A.\n\n\n\n\n\n\n\n\n\n### Next\n\nKept.");
+    });
+
+    it("a skipped higher heading removes the whole subtree, cards included", () => {
+        const tree = "# Unit\n\n## One\n\nOne.\n\n### Two\n\nTwo.\n\n# Unit B\n\n## Three\n\nThree.\n";
+        expect(parseStructured(tree, "headings", { skip: ["Unit"] }).map((c) => c.front)).toEqual(["Three"]);
+        expect(parseStructured(tree, "headings", { skip: ["One"], level: 3 })).toEqual([]);
+    });
+
+    it("a table under a skipped heading gives no rows, other tables do", () => {
+        const t = "## Skip me\n\n| a | b |\n|---|---|\n| x | y |\n\n## Keep\n\n| c | d |\n|---|---|\n| p | q |\n";
+        expect(parseStructured(t, "table", { skip: ["skip me"] }).map((c) => c.front)).toEqual(["p"]);
+        expect(parseStructured(t, "table")).toHaveLength(2);
+    });
+
+    it("lists and callouts under a skipped heading are cut too, and auto sees what is left", () => {
+        const l = "## Skip\n\n- a - b\n\n> [!question] Q\n> A\n\n## Keep\n\n- c - d\n";
+        expect(parseStructured(l, "list", { skip: ["Skip"] }).map((c) => c.front)).toEqual(["c"]);
+        expect(parseStructured(l, "callouts", { skip: ["Skip"] })).toEqual([]);
+        expect(parseStructured("- c - d\n\n## Skip\n\ntext\n", "auto", { skip: ["Skip"] }).map((c) => c.front)).toEqual(["c"]);
+        expect(parseStructured("- c - d\n\n## Skip\n\ntext\n", "auto").map((c) => c.front)).toEqual(["Skip"]);
+    });
+
+    it("a heading inside fenced code does not count, and does not end a skipped section", () => {
+        const code = "## Keep\n\n```md\n## Summary\n```\n\nAfter.\n\n## Summary\n\ntext\n\n```\n## Keep2\n```\n\n## Tail\n\nT.\n";
+        const cards = parseStructured(code, "headings", { skip: ["Summary"] });
+        expect(cards.map((c) => c.front)).toEqual(["Keep", "Tail"]);
+        expect(cards[0]?.back).toContain("## Summary");
+    });
+
+    it("matches whole text, case-insensitive, ignoring closing hashes", () => {
+        const m = "## Summary ##\n\nx\n\n## Summary of notes\n\ny\n\n## SUMMARY\n\nz\n";
+        expect(parseStructured(m, "headings", { skip: ["summary"] }).map((c) => c.front)).toEqual(["Summary of notes"]);
+        expect(parseStructured(m, "headings", { skip: ["Summary ##"] }).map((c) => c.front)).toEqual(["Summary of notes"]);
+    });
+
+    it("ignores bold, italic and code marks around a heading", () => {
+        const m = "## **Summary**\n\nx\n\n## _Summary_\n\ny\n\n## `Summary`\n\nz\n\n## Other\n\nw\n";
+        expect(parseStructured(m, "headings", { skip: ["Summary"] }).map((c) => c.front)).toEqual(["Other"]);
+        expect(parseStructured("## Plain\n\nx\n\n## Other\n\nw\n", "headings", { skip: ["**Plain**"] }).map((c) => c.front)).toEqual(["Other"]);
+    });
+
+    it("a heading line with thousands of spaces or hashes is read in linear time", () => {
+        const long = `##${" ".repeat(5000)}#x${" ".repeat(5000)}x`;
+        const hashes = `## a${"#".repeat(5000)}${" ".repeat(5000)}`;
+        const t0 = Date.now();
+        for (const level of [2, 3]) {
+            parseStructured(`${long}\n\nback\n\n${hashes}\n\nback`, "headings", { level, skip: ["x"] });
+        }
+        expect(Date.now() - t0).toBeLessThan(100);
+        expect(parseStructured(`${long}\n\nback`, "headings")[0]?.front).toBe(`#x${" ".repeat(5000)}x`);
+    });
+
+    it("whole-note cards lose skipped sections too", () => {
+        const note = "---\nflashy: note\n---\nIntro.\n\n## Quiz\n\nGone.\n\n## Body\n\nStays.\n";
+        const card = noteCard(note, "Front", "Front", { skip: ["Quiz"] });
+        expect(card?.back).toContain("Intro.");
+        expect(card?.back).toContain("Stays.");
+        expect(card?.back).not.toContain("Gone");
+        expect(noteCard("## Quiz\n\nGone.\n", "Front", "Front", { skip: ["Quiz"] })).toBeNull();
+    });
+
+    it("the ? format and frontmatter are not touched, no skip list changes nothing", () => {
+        expect(parseStructured(md, "headings", { skip: [] })).toEqual(parseStructured(md, "headings"));
+        expect(parseStructured("---\ntitle: # Summary\n---\n## A\n\nb\n", "headings", { skip: ["Summary"] })).toHaveLength(1);
     });
 });

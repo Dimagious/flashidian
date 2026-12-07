@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- The heading level that makes a card is a setting (*Heading level for cards*, H1 to H6, default H2), and a note can set its own with `flashy-heading: 3` (issue #11). Headings of that level are the fronts and the answer runs to the next heading of that level or a higher one. From level 3 down, a repeated title gets its section in front of it (`Unit section 1 › Check myself`). At level 2 the cards are exactly what they were, so no history is lost.
+- The setting *Headings to skip* takes heading names, one per line (issue #12). A matching heading and everything under it is left out of the cards, in every shape and in notes that are one card; `?` cards are not affected.
+
+### Fixed
+
+- The quiz offered a wrong option that had the same answer as the question, so a right pick was marked wrong (a times table with `3×12`, `2×18` and `6×6` all equal to 36). Options now never share the question's answer, and a question with nothing to choose from is dropped (issue #16).
+- A deck's progress note shared its name with the note (`Flashy/My note.md`), so `[[My note]]` could open the progress note. It is now `Flashy/My note (Flashy).md`, and an old one is renamed with its best match time the next time the deck's progress is written. Notes that read these files by path (Bases, Dashy, Dataview queries) need the new name (issue #13).
+- A heading with no text (`## ` and nothing after it) made a card with a blank front. It no longer makes a card.
+
 ### Changed
 
 - The dev kit is `obsidian-plugin-dev-kit` 0.7.0 (was 0.6.0), with the workflow pins moved by `opdk kit upgrade`. The release `main.js` is now wrapped at about 1000 characters per line (same code, about 0.1% larger), so this release's `main.js` differs from the last one in line breaks. `opdk build` now also loads `main.js` as a phone would and rejects a dynamic `import()` of a Node builtin; this plugin passes both.

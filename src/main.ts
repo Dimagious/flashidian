@@ -5,7 +5,7 @@ import { ProgressStore } from "./app/store";
 import { cardIds } from "./core/key";
 import { isSide } from "./core/side";
 import { type Card, parseCards } from "./core/parse";
-import { modeOf, noteCard, noteFront, parseStructured } from "./core/structured";
+import { levelOf, modeOf, noteCard, noteFront, parseStructured } from "./core/structured";
 import { DecksBlock, parseBlock } from "./ui/decks-block";
 import { PasteModal } from "./ui/paste";
 import { PromptPicker } from "./ui/prompts";
@@ -19,6 +19,9 @@ export default class FlashyPlugin extends Plugin {
     async onload(): Promise<void> {
         this.settings = { ...DEFAULTS, ...((await this.loadData()) as Partial<FlashySettings> | null) };
         if (!isSide(this.settings.side)) this.settings.side = DEFAULTS.side;
+        this.settings.headingLevel = levelOf(this.settings.headingLevel) ?? DEFAULTS.headingLevel;
+        const skip: unknown = this.settings.skipHeadings;
+        this.settings.skipHeadings = Array.isArray(skip) ? skip.filter((n): n is string => typeof n === "string") : [];
         if (!isLangChoice(this.settings.language)) this.settings.language = DEFAULTS.language;
         setLanguage(this.settings.language, getLanguage());
         const t = strings();
@@ -123,6 +126,7 @@ export default class FlashyPlugin extends Plugin {
             const fm = frontmatterOf(text);
             const mode = modeOf(fm?.flashy);
             const lang: unknown = fm?.["flashy-lang"];
+            const options = { level: levelOf(fm?.["flashy-heading"]) ?? this.settings.headingLevel, skip: this.settings.skipHeadings };
             let parsed: Card[];
             let deck: Deck;
             if (mode === "note") {
@@ -130,13 +134,13 @@ export default class FlashyPlugin extends Plugin {
                 const folder = file.parent?.isRoot() ? "" : (file.parent?.path ?? "");
                 const folderName = file.parent && !file.parent.isRoot() ? file.parent.name : this.app.vault.getName();
                 const front = noteFront(file.basename, folderName, (names.get(file.basename) ?? 0) > 1, fm?.["flashy-prompt"]);
-                const card = noteCard(text, front, file.basename);
+                const card = noteCard(text, front, file.basename, options);
                 parsed = card ? [card] : [];
                 const key = `folder:${folder}`;
                 deck = decks.get(key) ?? { name: folderName, files: [], folder };
                 decks.set(key, deck);
             } else {
-                parsed = [...parseCards(text), ...(mode ? parseStructured(text, mode) : [])];
+                parsed = [...parseCards(text), ...(mode ? parseStructured(text, mode, options) : [])];
                 deck = { name: file.basename, files: [], note: file };
                 decks.set(`note:${file.path}`, deck);
             }

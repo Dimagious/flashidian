@@ -1,4 +1,4 @@
-import { type App, normalizePath, type TFile } from "obsidian";
+import { type App, getFrontMatterInfo, normalizePath, parseYaml, type TFile } from "obsidian";
 import { appendLog, type Entry, merge, newLog, parseLog } from "../core/log";
 import { readBest } from "../core/match";
 import type { Deck } from "./progress";
@@ -19,6 +19,8 @@ export class ProgressStore {
     private entries: Entry[] = [];
     private pending: Entry[] = [];
     private timer: number | null = null;
+    /** Migrations of old summary names in flight, by the old path, so two writes do not move the same file twice. */
+    private readonly migrating = new Map<string, Promise<void>>();
 
     constructor(
         private readonly app: App,
@@ -115,8 +117,14 @@ export class ProgressStore {
      * its own keys, so the best time survives every review.
      */
     matchBest(deck: Deck): number | undefined {
-        const file = this.app.vault.getFileByPath(this.summaryPath(deck));
-        return file ? readBest(this.app.metadataCache.getFileCache(file)?.frontmatter?.[MATCH_BEST]) : undefined;
+        const bests = [this.summaryPath(deck), this.legacyPath(deck)].flatMap((path) => {
+            const file = path ? this.app.vault.getFileByPath(path) : null;
+            const fm = file ? this.app.metadataCache.getFileCache(file)?.frontmatter : undefined;
+            // The old file counts until it is moved, but only when it is Flashy's.
+            const best = fm && (path === this.summaryPath(deck) || isSummaryProps(fm)) ? readBest(fm[MATCH_BEST]) : undefined;
+            return best === undefined ? [] : [best];
+        });
+        return bests.length ? Math.min(...bests) : undefined;
     }
 
     async writeMatchBest(deck: Deck, seconds: number): Promise<void> {
@@ -127,11 +135,17 @@ export class ProgressStore {
     }
 
     /**
-     * `Flashy/<note>.md` for a note, `Flashy/<folder> (notes).md` for a folder of note-cards: a folder note such as
-     * `Biology/Biology.md` keeps its own summary.
+     * `Flashy/<note> (Flashy).md` for a note, `Flashy/<folder> (notes).md` for a folder of note-cards: a folder note such
+     * as `Biology/Biology.md` keeps its own summary. The suffix keeps a summary from sharing the note's name, which made
+     * `[[Note]]` able to resolve to it.
      */
     private summaryPath(deck: Deck): string {
-        return normalizePath(`${this.dir()}/${deck.note ? deck.note.basename : `${deck.name} (notes)`}.md`);
+        return normalizePath(`${this.dir()}/${deck.note ? `${deck.note.basename} (Flashy)` : `${deck.name} (notes)`}.md`);
+    }
+
+    /** Where versions before the suffix kept the summary of a note: `Flashy/<note>.md`. Folder decks never moved. */
+    private legacyPath(deck: Deck): string | null {
+        return deck.note ? normalizePath(`${this.dir()}/${deck.note.basename}.md`) : null;
     }
 
     /** A link to a note, the path of a folder (a folder cannot be linked). */
@@ -141,11 +155,72 @@ export class ProgressStore {
 
     private async summaryFile(deck: Deck): Promise<TFile> {
         await this.ensureFolder();
+        await this.migrate(deck);
         const path = this.summaryPath(deck);
         return (
             this.app.vault.getFileByPath(path) ??
             (await this.app.vault.create(path, `%% Flashy progress of ${this.deckLink(deck)}. Flashy rewrites these properties after every review. %%\n`))
         );
+    }
+
+    /**
+     * Moves a summary from its old name to the new one. Only a file inside the progress folder that carries Flashy's own
+     * properties is touched. `vault.rename`, not `fileManager.renameFile`: the second one rewrites links, and a link
+     * `[[Note]]` that had resolved to the summary would then point at it for good. With both files present (a device on
+     * the old version wrote the old name again) the new one stays, takes the better match time, and the old one is
+     * trashed.
+     */
+    private migrate(deck: Deck): Promise<void> {
+        const old = this.legacyPath(deck);
+        if (!old) return Promise.resolve();
+        const running = this.migrating.get(old);
+        if (running) return running;
+        // A move that fails (a locked file, a sync in the middle of it) must not stop the summary from being written under
+        // the new name: the old file stays, and `matchBest` reads both.
+        const run = this.moveSummary(old, this.summaryPath(deck))
+            .catch((e: unknown) => console.warn(`Flashy: could not move ${old} to its new name, it stays where it is`, e))
+            .finally(() => this.migrating.delete(old));
+        this.migrating.set(old, run);
+        return run;
+    }
+
+    private async moveSummary(oldPath: string, newPath: string): Promise<void> {
+        const oldFile = this.app.vault.getFileByPath(oldPath);
+        if (!oldFile || !oldPath.startsWith(`${this.dir()}/`)) return;
+        const oldProps = await this.propsOf(oldFile);
+        if (!oldProps || !isSummaryProps(oldProps)) return;
+        const newFile = this.app.vault.getFileByPath(newPath);
+        if (!newFile) {
+            await this.app.vault.rename(oldFile, newPath);
+            return;
+        }
+        const newProps = await this.propsOf(newFile);
+        // The new file cannot be read: leave both as they are rather than write into it or trash the only good copy.
+        if (!newProps) return;
+        const oldBest = readBest(oldProps[MATCH_BEST]);
+        const newBest = readBest(newProps[MATCH_BEST]);
+        if (oldBest !== undefined && (newBest === undefined || oldBest < newBest)) {
+            await this.app.fileManager.processFrontMatter(newFile, (fm: Record<string, unknown>) => {
+                fm[MATCH_BEST] = oldBest;
+            });
+        }
+        await this.app.fileManager.trashFile(oldFile);
+    }
+
+    /**
+     * The properties of a file read from its text, not from the metadata cache, which can lag behind a write: `{}` for a
+     * file without any, null when they cannot be parsed.
+     */
+    private async propsOf(file: TFile): Promise<Record<string, unknown> | null> {
+        const info = getFrontMatterInfo(await this.app.vault.cachedRead(file));
+        if (!info.exists) return {};
+        try {
+            const data: unknown = parseYaml(info.frontmatter);
+            return data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+        } catch (e) {
+            console.warn(`Flashy: unreadable properties in ${file.path}, the file is left alone`, e);
+            return null;
+        }
     }
 
     private async ensureFolder(): Promise<void> {
@@ -157,4 +232,9 @@ export class ProgressStore {
         if (this.timer !== null) window.clearTimeout(this.timer);
         void this.flush();
     }
+}
+
+/** Properties only a Flashy summary carries: the deck link its review numbers hang on, or the match best time. */
+function isSummaryProps(props: Record<string, unknown>): boolean {
+    return Object.prototype.hasOwnProperty.call(props, "flashy-deck") || Object.prototype.hasOwnProperty.call(props, MATCH_BEST);
 }

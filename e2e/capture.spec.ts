@@ -148,7 +148,7 @@ test.describe("with a review history", () => {
         await expect(win.locator(".flashy-modal")).toHaveCount(0);
 
         // Written on close: the summary note of the deck. The note with the cards has not changed by a byte.
-        const summary = "Flashy/Spanish - Kitchen.md";
+        const summary = "Flashy/Spanish - Kitchen (Flashy).md";
         await expect.poll(() => obsidian.evaluate((app: App, p: string) => !!app.vault.getFileByPath(p), summary)).toBe(true);
         expect(await obsidian.evaluate((app: App, p: string) => app.vault.read(app.vault.getFileByPath(p)!), SPANISH)).toBe(before);
         await demo.hideCursor();
@@ -389,7 +389,7 @@ test.describe("listing", () => {
         await win.locator(".flashy-home .mod-cta").click();
         await win.keyboard.press("ArrowRight");
         await win.locator(".flashy-close").click();
-        const summary = "Flashy/Spanish - Kitchen.md";
+        const summary = "Flashy/Spanish - Kitchen (Flashy).md";
         await expect.poll(() => obsidian.evaluate((app: App, p: string) => !!app.vault.getFileByPath(p), summary)).toBe(true);
         await obsidian.readingView(summary);
         await expect(win.locator(".workspace-leaf.mod-active .metadata-container")).toBeVisible();
