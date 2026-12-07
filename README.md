@@ -31,7 +31,7 @@ Headings, tables, lists and question callouts become a deck as they are. Review 
 
 ## Any note can be a deck
 
-A glossary of `##` headings, question callouts, or a whole short note as one card. A table and a list work the same way.
+A glossary of headings (`##` by default; `flashy-heading: 3` or a setting picks another level, and a list of headings to skip leaves out the rest), question callouts, or a whole short note as one card. A table and a list work the same way.
 
 <img alt="On a phone: a biology glossary whose headings become cards, Nucleus on the front and its definition on the back; a note of question callouts whose questions become cards; and a short note about the octopus that becomes one card with its question on the front" src="https://raw.githubusercontent.com/Dimagious/flashidian/HEAD/docs/screens/formats.gif" width="100%">
 

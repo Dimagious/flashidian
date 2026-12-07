@@ -81,9 +81,10 @@ export interface QuizOptions {
 }
 
 /**
- * Up to `count` questions in random order. Each takes up to three other cards with a different front and a different
- * option text as wrong options. Cards whose answer has no plain paragraph are left out. Fewer than two usable cards: no
- * quiz.
+ * Up to `count` questions in random order. Each takes up to three other cards with a different front, a different
+ * option text as wrong options, and never a card whose answer (gist, case ignored) equals the question's: that would be
+ * a right pick marked wrong. A question left with no wrong option is dropped. Cards whose answer has no plain
+ * paragraph are left out. Fewer than two usable cards: no quiz.
  */
 export function buildQuiz<T>(
     items: readonly T[],
@@ -96,28 +97,34 @@ export function buildQuiz<T>(
         .map((item) => {
             const f = front(item).trim();
             const b = back(item);
-            return { item, f, g: gist(b), label: reverse ? mask(plainText(gist(b, MAX_OPTION)), f) : plainTerm(f) };
+            const g = gist(b);
+            return { item, f, g, key: plainText(g).toLowerCase().trim(), label: reverse ? mask(plainText(gist(b, MAX_OPTION)), f) : plainTerm(f) };
         })
         .filter((x) => x.f && x.g && x.label);
     if (usable.length < 2) return [];
     const same = (a: (typeof usable)[number], b: (typeof usable)[number]): boolean =>
         a.f.toLowerCase() === b.f.toLowerCase() || a.label.toLowerCase() === b.label.toLowerCase();
-    const order = shuffleWith(usable, random).slice(0, count);
-    return order.map((q) => {
+    const questions: Question<T>[] = [];
+    for (const q of shuffleWith(usable, random)) {
+        if (questions.length >= count) break;
         const picked: typeof usable = [];
         for (const o of shuffleWith(usable, random)) {
             if (picked.length === 3) break;
-            if (!same(o, q) && !picked.some((p) => same(p, o))) picked.push(o);
+            // Only the question's own answer is ruled out: two wrong options may share one, so a small deck still gets four.
+            if (o.key !== q.key && !same(o, q) && !picked.some((p) => same(p, o))) picked.push(o);
         }
+        // A question with nothing to pick between is no question.
+        if (picked.length < 1) continue;
         const options = shuffleWith([q, ...picked], random);
-        return {
+        questions.push({
             item: q.item,
             prompt: reverse ? q.f : mask(q.g, q.f),
             options: options.map((o) => o.item),
             labels: options.map((o) => o.label),
             answer: options.indexOf(q),
-        };
-    });
+        });
+    }
+    return questions;
 }
 
 /** A Fisher-Yates shuffle with an injectable random source, so tests are deterministic. */

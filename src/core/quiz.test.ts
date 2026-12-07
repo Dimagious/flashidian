@@ -88,6 +88,74 @@ describe("buildQuiz", () => {
         expect(qs.find((q) => q.item.f === "Hook")?.options.some((o) => o.f === "hook")).toBe(false);
     });
 
+    it("never offers a card that shares the question's answer (issue 16: times table)", () => {
+        const table: C[] = [
+            { f: "3×12", b: "36" },
+            { f: "2×18", b: "36" },
+            { f: "6×6", b: "36" },
+            { f: "5×5", b: "25" },
+            { f: "7×7", b: "49" },
+            { f: "8×8", b: "64" },
+        ];
+        const qs = buildQuiz(table, (c) => c.f, (c) => c.b, 20, { random });
+        expect(qs).toHaveLength(6);
+        for (const q of qs) {
+            const answers = q.options.map((o) => o.b);
+            expect(answers.filter((a) => a === q.item.b)).toHaveLength(1);
+            expect(q.options[q.answer]).toBe(q.item);
+        }
+        const thirtySix = qs.find((q) => q.item.f === "2×18");
+        expect(thirtySix?.options.map((o) => o.b).sort()).toEqual(["25", "36", "49", "64"]);
+    });
+
+    it("wrong options may share an answer with each other, so a deck with few distinct answers still gets four", () => {
+        const few: C[] = [
+            { f: "a", b: "one" },
+            { f: "b", b: "two" },
+            { f: "c", b: "two" },
+            { f: "d", b: "two" },
+            { f: "e", b: "three" },
+        ];
+        const qs = buildQuiz(few, (c) => c.f, (c) => c.b, 20, { random });
+        const a = qs.find((q) => q.item.f === "a");
+        expect(a?.options).toHaveLength(4);
+        expect(a?.options.filter((o) => o.b === "one")).toHaveLength(1);
+    });
+
+    it("compares answers ignoring case and markup", () => {
+        const deck: C[] = [
+            { f: "A", b: "**Paris**" },
+            { f: "B", b: "paris" },
+            { f: "C", b: "Rome" },
+        ];
+        const qs = buildQuiz(deck, (c) => c.f, (c) => c.b, 20, { random });
+        const a = qs.find((q) => q.item.f === "A");
+        expect(a?.options.map((o) => o.f).sort()).toEqual(["A", "C"]);
+    });
+
+    it("drops a question left with no wrong option: all answers equal means no quiz", () => {
+        const same: C[] = [
+            { f: "3×12", b: "36" },
+            { f: "2×18", b: "36" },
+            { f: "6×6", b: "36" },
+        ];
+        expect(buildQuiz(same, (c) => c.f, (c) => c.b, 20)).toEqual([]);
+        expect(buildQuiz(same, (c) => c.f, (c) => c.b, 20, { reverse: true })).toEqual([]);
+        // Two cards share an answer, one differs: the twins each get the odd one only.
+        const mixed: C[] = [...same.slice(0, 2), { f: "5×5", b: "25" }];
+        const qs = buildQuiz(mixed, (c) => c.f, (c) => c.b, 20, { random });
+        expect(qs).toHaveLength(3);
+        expect(qs.filter((q) => q.item.b === "36").every((q) => q.options.length === 2)).toBe(true);
+        // The odd one out may be asked against both twins: they are wrong options that share an answer.
+        expect(qs.find((q) => q.item.b === "25")?.options).toHaveLength(3);
+    });
+
+    it("reverse direction still offers the other cards' answers", () => {
+        const qs = buildQuiz(cards.slice(0, 4), (c) => c.f, (c) => c.b, 20, { random, reverse: true });
+        expect(qs).toHaveLength(4);
+        expect(qs.every((q) => q.options.length === 4)).toBe(true);
+    });
+
     it("limits the count and needs two usable cards", () => {
         expect(buildQuiz(cards, (c) => c.f, (c) => c.b, 2)).toHaveLength(2);
         expect(buildQuiz(cards.slice(5), (c) => c.f, (c) => c.b, 20)).toEqual([]);

@@ -80,7 +80,7 @@ test("a scheduled round: deck screen, flip, swipes, undo, then the log and the d
         .poll(() =>
             obsidian.evaluate(async (app: App) => {
                 const log = app.vault.getFiles().find((f) => f.path.startsWith("Flashy/log-"));
-                const summary = app.vault.getFileByPath("Flashy/Spanish - Kitchen.md");
+                const summary = app.vault.getFileByPath("Flashy/Spanish - Kitchen (Flashy).md");
                 if (!log || !summary) return null;
                 const lines = (await app.vault.read(log)).split("\n").filter((l) => /^\d{4}-\d\d-\d\dT/.test(l));
                 const fm = app.metadataCache.getFileCache(summary)?.frontmatter ?? {};
@@ -327,7 +327,7 @@ test("a folder of notes that are one card each is one deck with one summary note
     const summary = await obsidian.evaluate((app: App) => {
         const f = app.vault.getFileByPath("Flashy/Wildlife - Animals (notes).md");
         const fm = f ? app.metadataCache.getFileCache(f)?.frontmatter : undefined;
-        return { deck: fm?.["flashy-deck"], total: fm?.["flashy-total"], perNote: app.vault.getFileByPath("Flashy/Camel.md") !== null };
+        return { deck: fm?.["flashy-deck"], total: fm?.["flashy-total"], perNote: app.vault.getFileByPath("Flashy/Camel.md") !== null || app.vault.getFileByPath("Flashy/Camel (Flashy).md") !== null };
     });
     expect(summary).toEqual({ deck: "Decks/Wildlife - Animals", total: 5, perNote: false });
 });
@@ -539,7 +539,7 @@ test("a match game: tap pairs against the clock, a miss counts, the best time la
     await expect
         .poll(() =>
             obsidian.evaluate((app: App) => {
-                const f = app.vault.getFileByPath("Flashy/Geography - Capitals.md");
+                const f = app.vault.getFileByPath("Flashy/Geography - Capitals (Flashy).md");
                 return f ? app.metadataCache.getFileCache(f)?.frontmatter?.["flashy-match-best"] : undefined;
             }),
         )
@@ -554,7 +554,7 @@ test("a match game: tap pairs against the clock, a miss counts, the best time la
 });
 
 test.describe("a match best time to beat", () => {
-    test.use({ seed: { files: { "Flashy/Geography - Capitals.md": "---\nflashy-match-best: 0.1\n---\n" } } });
+    test.use({ seed: { files: { "Flashy/Geography - Capitals (Flashy).md": "---\nflashy-match-best: 0.1\n---\n" } } });
 
     // 0.1 s cannot be beaten: a new best must be at least a tenth faster.
     test("a slower game keeps the best time and names it", async ({ obsidian, win }) => {
@@ -565,7 +565,7 @@ test.describe("a match best time to beat", () => {
         await expect(win.locator(".flashy-done h2")).toHaveText("All pairs matched");
         await expect(win.locator(".flashy-match-summary")).toHaveText("0 misses · Best time: 0.1 s");
         const best = await obsidian.evaluate((app: App) => {
-            const f = app.vault.getFileByPath("Flashy/Geography - Capitals.md");
+            const f = app.vault.getFileByPath("Flashy/Geography - Capitals (Flashy).md");
             return f ? app.metadataCache.getFileCache(f)?.frontmatter?.["flashy-match-best"] : undefined;
         });
         expect(best).toBe(0.1);
@@ -612,5 +612,78 @@ test.describe("a vault in use", () => {
         await expect(win.locator(".flashy-home-cell.is-new .flashy-home-n")).toHaveText("2");
         await expect(win.locator(".flashy-home-cell.is-learned .flashy-home-n")).toHaveText("6");
         expect(Number(await win.locator(".flashy-home-cell.is-today .flashy-home-n").textContent())).toBeGreaterThanOrEqual(4);
+    });
+});
+
+test.describe("a summary under its old name", () => {
+    test.use({
+        seed: {
+            files: {
+                "Flashy/Spanish - Kitchen.md": '---\nflashy-deck: "[[Spanish - Kitchen]]"\nflashy-total: 10\nflashy-match-best: 12.5\n---\n',
+                "Links/Linker.md": "A link to [[Spanish - Kitchen]].\n",
+            },
+        },
+    });
+
+    test("moves to the new name with its best time, and [[Spanish - Kitchen]] resolves to the deck note", async ({ obsidian, win }) => {
+        await obsidian.openFile(SPANISH, { mode: "preview" });
+        await obsidian.runCommand("flashidian:review-note");
+        await win.getByRole("button", { name: "Study 10" }).click();
+        await win.keyboard.press("ArrowRight");
+        await win.getByRole("button", { name: "Close" }).first().click();
+        await expect
+            .poll(() =>
+                obsidian.evaluate(async (app: App) => {
+                    const moved = app.vault.getFileByPath("Flashy/Spanish - Kitchen (Flashy).md");
+                    const fm = moved ? (app.metadataCache.getFileCache(moved)?.frontmatter ?? {}) : {};
+                    return {
+                        old: app.vault.getFileByPath("Flashy/Spanish - Kitchen.md") !== null,
+                        best: fm["flashy-match-best"],
+                        total: fm["flashy-total"],
+                        link: app.metadataCache.getFirstLinkpathDest("Spanish - Kitchen", "Links/Linker.md")?.path,
+                    };
+                }),
+            )
+            .toEqual({ old: false, best: 12.5, total: 10, link: "Decks/Spanish - Kitchen.md" });
+    });
+});
+
+test.describe("a heading level and a skipped heading", () => {
+    test.use({
+        seed: {
+            files: {
+                "Levels.md": [
+                    "---",
+                    "flashy: headings",
+                    "flashy-heading: 3",
+                    "---",
+                    "# Unit",
+                    "## Section 1",
+                    "### Check myself",
+                    "Answer one.",
+                    "### Hint",
+                    "Cut me.",
+                    "## Section 2",
+                    "### Check myself",
+                    "Answer two.",
+                    "### Key term",
+                    "The term.",
+                    "",
+                ].join("\n"),
+            },
+        },
+    });
+
+    test("flashy-heading: 3 makes cards of ###, and a skipped heading is left out", async ({ obsidian, win }) => {
+        await obsidian.evaluate(async (app: App) => {
+            const flashy = (app as unknown as { plugins: { plugins: Record<string, { settings: { skipHeadings: string[] } }> } }).plugins.plugins.flashidian;
+            if (flashy) flashy.settings.skipHeadings = ["hint"];
+        });
+        await obsidian.openFile("Levels.md", { mode: "preview" });
+        await obsidian.runCommand("flashidian:review-note");
+        // Three cards: both repeated titles, each with its section, and the key term; the skipped Hint is gone.
+        await expect(win.locator(".flashy-home-cell.is-new .flashy-home-n")).toHaveText("3");
+        await win.getByRole("button", { name: "Study 3" }).click();
+        await expect(win.locator(`${card} .flashy-term`)).toHaveText("Section 1 › Check myself");
     });
 });
