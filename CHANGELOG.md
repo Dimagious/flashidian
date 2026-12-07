@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-07
+
 ### Added
 
 - The heading level that makes a card is a setting (*Heading level for cards*, H1 to H6, default H2), and a note can set its own with `flashy-heading: 3` (issue #11). Headings of that level are the fronts and the answer runs to the next heading of that level or a higher one. From level 3 down, a repeated title gets its section in front of it (`Unit section 1 › Check myself`). At level 2 the cards are exactly what they were, so no history is lost.
