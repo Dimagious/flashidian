@@ -16,8 +16,8 @@ const english = texts("en");
 const codes = LANGS.map((l) => l.code);
 
 describe("locales", () => {
-    it("offers English first, then Russian, and seven in all", () => {
-        expect(codes).toEqual(["en", "ru", "es", "de", "fr", "pt", "ja"]);
+    it("offers English first, then Russian, and eight in all", () => {
+        expect(codes).toEqual(["en", "ru", "es", "de", "fr", "pt", "ja", "zh"]);
     });
 
     it.each(codes)("%s has every text, none empty, no em dash", (code) => {
@@ -49,8 +49,8 @@ describe("locales", () => {
         expect(t.blockNoFolder("")).not.toContain("undefined");
         expect(t.matchMisses(1)).toContain("1");
         expect(t.matchMisses(4)).toContain("4");
-        // One card is not "1 cards" (Russian and Japanese write the count in a form that does not change).
-        if (code !== "ru" && code !== "ja") expect(t.total(1)).not.toBe(t.total(2).replace("2", "1"));
+        // One card is not "1 cards" (Russian, Japanese and Chinese write the count in a form that does not change).
+        if (code !== "ru" && code !== "ja" && code !== "zh") expect(t.total(1)).not.toBe(t.total(2).replace("2", "1"));
     });
 
     it.each(codes)("%s names the copy-prompt command in the no-cards message as the command is called", (code) => {
@@ -60,8 +60,8 @@ describe("locales", () => {
 
 describe("language choice", () => {
     it("maps Obsidian language codes, with English as the fallback", () => {
-        expect(["en", "ru", "de", "pt-BR", "pt", "ja", "fr_CA", "ES", "zh-TW", ""].map(pickLang)).toEqual([
-            "en", "ru", "de", "pt", "pt", "ja", "fr", "es", "en", "en",
+        expect(["en", "ru", "de", "pt-BR", "pt", "ja", "fr_CA", "ES", "zh-TW", "zh", ""].map(pickLang)).toEqual([
+            "en", "ru", "de", "pt", "pt", "ja", "fr", "es", "zh", "zh", "en",
         ]);
     });
 
@@ -76,7 +76,7 @@ describe("language choice", () => {
     });
 
     it("accepts only auto and the languages it ships", () => {
-        expect(["auto", "en", "ja"].every(isLangChoice)).toBe(true);
-        expect([undefined, "", "zh", 3].some(isLangChoice)).toBe(false);
+        expect(["auto", "en", "ja", "zh"].every(isLangChoice)).toBe(true);
+        expect([undefined, "", "ko", 3].some(isLangChoice)).toBe(false);
     });
 });

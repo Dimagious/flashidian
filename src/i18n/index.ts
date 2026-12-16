@@ -5,6 +5,7 @@ import { fr } from "./fr";
 import { ja } from "./ja";
 import { pt } from "./pt";
 import { ru } from "./ru";
+import { zh } from "./zh";
 
 /**
  * Flashy's interface languages, one file each. The language is the user's choice in the settings, or Obsidian's when
@@ -12,7 +13,7 @@ import { ru } from "./ru";
  * the plugin passes Obsidian's language code in, so the tests run without it.
  */
 export type { Strings };
-export type Lang = "en" | "ru" | "es" | "de" | "fr" | "pt" | "ja";
+export type Lang = "en" | "ru" | "es" | "de" | "fr" | "pt" | "ja" | "zh";
 export type LangChoice = "auto" | Lang;
 
 /** In the order the settings offer them; `native` is how each language names itself. */
@@ -24,9 +25,10 @@ export const LANGS: ReadonlyArray<{ code: Lang; native: string }> = [
     { code: "fr", native: "Français" },
     { code: "pt", native: "Português" },
     { code: "ja", native: "日本語" },
+    { code: "zh", native: "简体中文" },
 ];
 
-export const LOCALES: Record<Lang, Strings> = { en, ru, es, de, fr, pt, ja };
+export const LOCALES: Record<Lang, Strings> = { en, ru, es, de, fr, pt, ja, zh };
 
 export function isLangChoice(value: unknown): value is LangChoice {
     return value === "auto" || LANGS.some((l) => l.code === value);
