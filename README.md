@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/Dimagious/flashidian?color=a8650a)](https://github.com/Dimagious/flashidian/releases)
 [![Obsidian 1.13+](https://img.shields.io/badge/Obsidian-1.13%2B-a8650a)](https://obsidian.md)
-[![Languages](https://img.shields.io/badge/languages-7-a8650a)](#seven-languages)
+[![Languages](https://img.shields.io/badge/languages-8-a8650a)](#eight-languages)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a8650a)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/support-buy%20me%20a%20coffee-a8650a)](https://buymeacoffee.com/dimagious)
 
@@ -57,9 +57,9 @@ Four ways through a deck: cards, a quiz, a reverse quiz, and Match, pairs agains
 
 Your `?` decks open as they are, and Flashy leaves the plugin's `<!--SR:...-->` comments alone, so both plugins can run on the same notes. Flashy keeps its own schedule: your Spaced Repetition history does not carry over.
 
-## Seven languages
+## Eight languages
 
-English, Russian, Spanish, German, French, Portuguese and Japanese. Flashy follows Obsidian's language; pick another under **Language** in the settings.
+English, Russian, Spanish, German, French, Portuguese, Japanese and Simplified Chinese. Flashy follows Obsidian's language; pick another under **Language** in the settings.
 
 <sub>The clips are the plugin running in Obsidian's mobile interface, in a phone-sized window on a desktop, with a demo vault.</sub>
 

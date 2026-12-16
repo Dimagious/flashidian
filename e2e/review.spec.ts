@@ -203,7 +203,7 @@ test("fits the phone layout", async ({ obsidian, win }) => {
     await win.screenshot({ path: ".e2e/phone-back.png" });
 });
 
-for (const lang of ["ru", "de", "fr", "es", "pt", "ja"]) {
+for (const lang of ["ru", "de", "fr", "es", "pt", "ja", "zh"]) {
     test(`fits the phone in ${lang}: the deck screen and a flipped card`, async ({ obsidian, win }) => {
         await obsidian.evaluate(async (app: App, code: string) => {
             const plugins = (app as unknown as {
