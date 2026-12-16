@@ -14,7 +14,7 @@ Name vs id: `name` must not resemble "Obsidian" (catalog review). So `id` and re
 src/core   pure: parse (the `?` format), structured (cards from headings, tables, lists, question callouts in notes with a `flashy` property; a whole note as one card), paste (Quizlet, TSV, CSV, list text into pairs), quiz (gist of an answer, masking, multiple choice), match (the timed pairs game), side (which face goes first), session (one round), key (card identity), log (review log format), schedule (FSRS replay, stats, today's queue). Carries the 90 percent coverage gate.
 src/app    store (vault I/O: device log, summaries), progress (cards of one review bound to the store), settings (declarative tab)
 src/ui     review modal (deck screen, stack, flip, drag, spring, end-of-round ring), decks-block (the `flashy` code block: deck list), prompts (the copy-prompt picker), paste (pasted text into a deck note)
-src/i18n   one file per language (en, ru, es, de, fr, pt, ja), typed as `Strings` (from en.ts); index.ts picks the language
+src/i18n   one file per language (en, ru, es, de, fr, pt, ja, zh), typed as `Strings` (from en.ts); index.ts picks the language
 src/main.ts  commands: review the current note, review a folder (picker, ribbon, folder context menu), paste a deck, copy a prompt
 prompts/   the prompts a user copies (bundled into main.js as text, `build.loader` in opdk.config.mjs); src/ui/prompts.ts lists them
 evals/     the prompt eval: cases, grader (Flashy's parsers + a judge), runner on `claude -p`; out of lint like e2e, typechecked by tsconfig.evals.json
@@ -46,7 +46,7 @@ Flashy-specific rules for both agents:
 - **Layers.** `src/core` is pure (no `obsidian` imports, no DOM) and carries the 90 percent coverage gate. Vault I/O lives in `src/app`. `src/ui` is covered by e2e, not by the unit gate, so a UI change states what the e2e run must show.
 - **Notes with cards are never written to.** Progress goes only to the `Flashy/` folder ([ADR 0001](.claude/brain/decisions/0001-progress-storage.md)). Any write to a card note is REJECT.
 - **Card keys and the log format are a contract.** A change to front normalization, `key`, the log line or replay loses history for existing users: it needs a migration and a test that replays an old log. Replay stays deterministic (no FSRS fuzz, no short-term steps).
-- **Strings** go into all seven `src/i18n/<lang>.ts` files (see Rules below).
+- **Strings** go into all eight `src/i18n/<lang>.ts` files (see Rules below).
 - **Prompts** in `prompts/`: the example must still parse (`src/core/prompts.test.ts`). A new eval variant is Dmitriy's run, not an agent's ([prompts eval](.claude/brain/prompts-eval.md)).
 - **Extra gates:** none beyond the kit's five; `npm run typecheck` already covers `tsconfig.evals.json`.
 - **Checker lenses.** Trace a grade from the swipe to the device log and back through replay. Trace a note from `build()` to cards: headings, tables, lists, question callouts, `?` blocks, whole notes. Check the card faces against the WebKit traps below. Under "Not verifiable locally": the e2e run (phone layout, the legend on one line per language) and a look on an iPhone for anything visual on the card faces.
@@ -67,7 +67,7 @@ Flashy-specific rules for both agents:
 - The quiz hides a card's term in its own answer only when the answer is a sentence (more than three words): a short answer is a name, and "Mexico City" masked as "___ City" read as a bug. A definition-first card masks its term with the same rule.
 - Front side (`term`, `definition`, `mixed`) lives in settings and is switched on the deck screen through `ReviewPrefs`. Speech is the Web Speech API (`speechSynthesis`), no network: the term side takes `flashy-lang`, an answer is guessed (Cyrillic means ru, else en). Only the top card shows its speaker: stacked cards are scaled below the 44 px touch target.
 - Match's clock redraws every 100 ms, so e2e `settle` watches `.flashy-match`, not the modal.
-- Every user-visible string lives in `src/i18n/<lang>.ts`. A new string goes into all seven files; `locales.test.ts` fails on a missing key, an empty text, a lost name (Flashy, Quizlet, `folder:`) or a long text left in English. Default language: Obsidian's (`setLanguage("auto", getLanguage())`), English when unsupported; command names change only after a restart.
+- Every user-visible string lives in `src/i18n/<lang>.ts`. A new string goes into all eight files; `locales.test.ts` fails on a missing key, an empty text, a lost name (Flashy, Quizlet, `folder:`) or a long text left in English. Default language: Obsidian's (`setLanguage("auto", getLanguage())`), English when unsupported; command names change only after a restart.
 - The swipe legend under the card must stay one line in every language: a second line hides behind the card, and `checkLayout` does not see it. The phone test per language measures it.
 
 ## Seed vault: the base of tests and demos

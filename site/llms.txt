@@ -8,7 +8,7 @@ Review is one card at a time with a tap to flip and a swipe (right when you
 know it, left to see it again), scheduled with FSRS. Besides cards there is a
 quiz, a reverse quiz and Match. Decks can also be made from pasted Quizlet,
 spreadsheet, CSV or list text, and from copied prompts for an assistant of your
-choice. It works on desktop and on phones, in seven languages.
+choice. It works on desktop and on phones, in eight languages.
 
 Flashy never writes into the notes that hold the cards. Progress goes to plain
 Markdown files in a Flashy folder of the vault, one log per device, so two
