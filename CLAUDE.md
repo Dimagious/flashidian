@@ -80,5 +80,6 @@ Flashy-specific rules for both agents:
 ## Decisions, plans, eval
 
 - Progress storage: [ADR 0001](.claude/brain/decisions/0001-progress-storage.md).
+- Log entries that are not grades (import, suspend, stars, pause): [ADR 0002](.claude/brain/decisions/0002-log-entries-that-are-not-grades.md).
 - Roadmap and open work: [backlog](.claude/brain/backlog.md).
 - Prompts eval (how to run it, what it taught): [prompts-eval](.claude/brain/prompts-eval.md).
