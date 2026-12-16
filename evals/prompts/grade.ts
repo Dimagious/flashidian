@@ -4,6 +4,7 @@
  */
 import { cardIds } from "../../src/core/key";
 import { buildMatch } from "../../src/core/match";
+import { parseInline, readsInline } from "../../src/core/inline";
 import { type Card, parseCards } from "../../src/core/parse";
 import { gist } from "../../src/core/quiz";
 import { modeOf, parseStructured } from "../../src/core/structured";
@@ -80,10 +81,12 @@ function property(note: string, name: string): string | undefined {
     return m?.[1]?.replace(/^["']|["']$/g, "");
 }
 
-/** The cards Flashy reads from a note: `?` cards always, plus the shape its `flashy` property names. */
+/** The cards Flashy reads from a note: `?` cards always, plus the shape its `flashy` property names, plus one-line `::` cards in a note that is a deck. */
 function cardsOf(note: string): Card[] {
     const mode = modeOf(property(note, "flashy"));
-    return [...parseCards(note), ...(mode && mode !== "note" ? parseStructured(note, mode) : [])];
+    const structured = mode && mode !== "note" ? parseStructured(note, mode) : [];
+    const props: Record<string, unknown> = { flashy: property(note, "flashy"), tags: property(note, "tags") };
+    return [...parseCards(note), ...structured, ...(readsInline(note, props) ? parseInline(note, structured) : [])];
 }
 
 /** How many cards the note's own markup announces, to catch cards a format slip swallowed. */

@@ -123,6 +123,7 @@
               <tr><td>Question callouts</td><td data-h="Card" class="us"><span>With <code>flashy: callouts</code>, every <code>&gt; [!question] Front</code>; the body is the answer</span></td></tr>
               <tr><td>The whole note</td><td data-h="Card" class="us"><span>With <code>flashy: note</code>, the note's name on the front and everything below as the answer</span></td></tr>
               <tr><td><code>?</code> cards</td><td data-h="Card" class="us"><span>The multi-line format of the Spaced Repetition plugin, no property needed</span></td></tr>
+              <tr><td><code>Q::A</code> cards</td><td data-h="Card" class="us"><span>One-line cards of the Spaced Repetition plugin in a note tagged <code>#flashcards</code> or with a <code>flashy</code> property; <code>Q:::A</code> makes two, one each way</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -132,6 +133,7 @@
         </figure>
         <h3>The <code>?</code> format</h3>
         <p>The front is the paragraph above a line with only <code>?</code> (or <code>??</code>), the back is the paragraph below it. Frontmatter, fenced code and the Spaced Repetition plugin's scheduling comments are skipped.</p>
+        <p>One-line cards work too: <code>Question::Answer</code> is one card, <code>Question:::Answer</code> is two (question to answer and back). They are read only in a note tagged <code>#flashcards</code> (or <code>#flashcards/math</code>) or with a <code>flashy</code> property, so in any other note a Dataview <code>key:: value</code> field is never a card. Code, table rows and <code>[key:: value]</code> fields are never cards, and a line already inside a heading section, list item, table row or callout of a <code>flashy</code> note is not read twice.</p>
         <div class="pair">
           <div class="codeblock" data-code>
           <div class="bar"><span class="file"><svg><use href="#i-file"/></svg><span>Spanish - Kitchen.md</span></span><button class="copy" type="button">Copy</button></div>
@@ -225,7 +227,7 @@ folder: Study/Biology
           <figcaption>A deck's progress note.</figcaption>
         </figure>
         <h3>Coming from Spaced Repetition</h3>
-        <p>Your <code>?</code> decks open as they are, and Flashy leaves the plugin's <code>&lt;!--SR:...--&gt;</code> comments alone, so both plugins can run on the same notes. Flashy keeps its own schedule: your Spaced Repetition history does not carry over.</p>
+        <p>Your <code>?</code> decks open as they are, and so do one-line <code>::</code> and <code>:::</code> cards in notes tagged <code>#flashcards</code>. Flashy leaves the plugin's <code>&lt;!--SR:...--&gt;</code> comments alone, so both plugins can run on the same notes. Flashy keeps its own schedule: your Spaced Repetition history does not carry over.</p>
       </section>
 
       <!-- ============ Paste and prompts.md ============ -->
@@ -292,7 +294,7 @@ folder: Study/Biology
         <h2>Questions</h2>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>How do I turn a note into a deck?<svg class="chev"><use href="#i-right"/></svg></summary>
-          <p>Add <code>flashy: true</code> to its properties and run <b>Flashy: Review cards in the current note</b>. A note in the <code>?</code> format of Spaced Repetition needs no property.</p>
+          <p>Add <code>flashy: true</code> to its properties and run <b>Flashy: Review cards in the current note</b>. A note in the <code>?</code> format of Spaced Repetition needs no property, and neither does a note tagged <code>#flashcards</code> with one-line <code>Q::A</code> cards.</p>
         </details>
         <details class="callout">
           <summary class="callout-title"><svg><use href="#i-help"/></svg>Will Flashy change my notes?<svg class="chev"><use href="#i-right"/></svg></summary>

@@ -90,7 +90,7 @@ function headingOf(line: string): { level: number; text: string } | null {
  * same or a higher level (deeper subsections go with it). Lines are blanked, not deleted, so line numbers stay right.
  * Names match whole, case-insensitive, at any level; headings in fenced code do not count.
  */
-function withoutSkipped(markdown: string, skip: readonly string[]): string {
+export function withoutSkipped(markdown: string, skip: readonly string[]): string {
     const names = new Set(skip.map((n) => normalizeHeading(n)).filter(Boolean));
     if (!names.size) return markdown;
     const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
@@ -199,7 +199,7 @@ function headingCards(markdown: string, level: number): Card[] {
             .replace(/\n-{3,}\s*$/, "")
             .trim();
         if (back) {
-            cards.push({ front: h.text, back, line: i });
+            cards.push({ front: h.text, back, line: i, end: end - 1 });
             parents.push(trail.slice(0, level).reverse().find((t) => t !== undefined));
         }
         i = end - 1;
@@ -240,7 +240,7 @@ function tableCards(markdown: string): Card[] {
         for (; r < lines.length && (lines[r] ?? "").trim().startsWith("|"); r++) {
             const [front, ...rest] = cells(lines[r] ?? "");
             const back = rest.filter(Boolean).join("\n\n");
-            if (front && back) cards.push({ front, back, line: r });
+            if (front && back) cards.push({ front, back, line: r, end: r });
         }
         i = r - 1;
     }
@@ -261,7 +261,7 @@ function listCards(markdown: string): Card[] {
         for (const re of LIST) {
             const m = re.exec(item[1].trim());
             if (m?.[1] && m[2]?.trim()) {
-                cards.push({ front: m[1].trim(), back: m[2].trim(), line: i });
+                cards.push({ front: m[1].trim(), back: m[2].trim(), line: i, end: i });
                 return;
             }
         }
@@ -298,7 +298,7 @@ function calloutCards(markdown: string): Card[] {
         } else {
             back = body.join("\n").trim();
         }
-        if (front && back) cards.push({ front, back, line: i });
+        if (front && back) cards.push({ front, back, line: i, end: end - 1 });
         i = end - 1;
     }
     return cards;

@@ -27,7 +27,7 @@ Headings, tables, lists and question callouts become a deck as they are. Review 
 - **No card syntax.** The notes you already have are the deck: a glossary, a table, a list, a callout with a question.
 - **Made for the phone.** One card at a time, a 3D flip, swipe right when you know it, left to see it again.
 - **Your notes stay clean.** No scheduling comments, no IDs. Progress lives in a `Flashy/` folder and syncs without conflicts.
-- **FSRS scheduling**, and the multi-line `?` format of the Spaced Repetition plugin works as it is.
+- **FSRS scheduling**, and the multi-line `?` format and the one-line `Q::A` and `Q:::A` cards of the Spaced Repetition plugin work as they are.
 
 ## Any note can be a deck
 
@@ -55,7 +55,7 @@ Four ways through a deck: cards, a quiz, a reverse quiz, and Match, pairs agains
 
 ## Coming from Spaced Repetition
 
-Your `?` decks open as they are, and Flashy leaves the plugin's `<!--SR:...-->` comments alone, so both plugins can run on the same notes. Flashy keeps its own schedule: your Spaced Repetition history does not carry over.
+Your `?` decks open as they are. One-line cards are read too: `Question::Answer` is one card and `Question:::Answer` makes two, one each way (the format Quiz Generator writes). They count only in a note that is already a deck, one tagged `#flashcards` (nested tags like `#flashcards/math` too, in the text or in the `tags` property) or with a `flashy` property; in any other note a Dataview `key:: value` field is never a card. Code, table rows, headings and `[key:: value]` fields are never cards, and in a `flashy` note a line that is already inside a heading section, list item, table row or callout is not read a second time. Flashy leaves the plugin's `<!--SR:...-->` comments alone, so both plugins can run on the same notes. Flashy keeps its own schedule: your Spaced Repetition history does not carry over.
 
 ## Eight languages
 
