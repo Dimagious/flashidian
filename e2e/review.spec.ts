@@ -239,7 +239,7 @@ test("a deck list in a note starts a review with one tap and redraws after it", 
     await obsidian.openFile("Study.md", { mode: "preview" });
     // Obsidian also renders the block in the hidden editor of the tab; the reading view is the one on screen.
     const rows = win.locator(".markdown-reading-view .flashy-deck-row");
-    await expect(rows).toHaveCount(7);
+    await expect(rows).toHaveCount(8);
     await expect(rows.nth(0).locator(".flashy-deck-name")).toHaveText("All decks");
     await expect(rows.nth(0).locator(".flashy-deck-today-n")).toHaveText("20");
     await expect(rows.nth(1).locator(".flashy-deck-name")).toHaveText("Biology - The Cell");
@@ -302,10 +302,35 @@ test("question callouts are cards: the title asks, the body answers, a nested an
     await expect(win.locator(`${card} .flashy-scroll`)).toContainText("about 27 days");
 });
 
+test("one-line cards in a #flashcards note: :: is one card, ::: makes the reverse card too", async ({ obsidian, win }) => {
+    await obsidian.openFile("Decks/Music - Instruments.md", { mode: "preview" });
+    await obsidian.runCommand("flashidian:review-note");
+    await win.getByRole("button", { name: "Study 9" }).click();
+    await expect(win.locator(".flashy-count")).toHaveText("1 / 9");
+    await expect(win.locator(`${card} .flashy-term`)).toHaveText("Violin");
+    const next = async (n: number): Promise<void> => {
+        await win.keyboard.press("ArrowRight");
+        await expect(win.locator(".flashy-count")).toHaveText(`${n} / 9`);
+    };
+    await next(2);
+    await next(3);
+    // The list marker is dropped from the question.
+    await expect(win.locator(`${card} .flashy-term`)).toHaveText("Timpani");
+    await next(4);
+    await next(5);
+    await next(6);
+    await expect(win.locator(`${card} .flashy-term`)).toHaveText("Piccolo");
+    await next(7);
+    // The reversed card of the same line: the answer asks, the term answers.
+    await expect(win.locator(`${card} .flashy-term`)).toContainText("a small flute that plays an octave higher");
+    await win.locator(card).click();
+    await expect(win.locator(`${card} .flashy-scroll`)).toContainText("Piccolo");
+});
+
 test("a folder of notes that are one card each is one deck with one summary note", async ({ obsidian, win }) => {
     await obsidian.openFile("Study.md", { mode: "preview" });
     const rows = win.locator(".markdown-reading-view .flashy-deck-row");
-    await expect(rows).toHaveCount(7);
+    await expect(rows).toHaveCount(8);
     const wildlife = rows.filter({ hasText: "Wildlife - Animals" });
     await expect(wildlife.locator(".flashy-deck-meta")).toHaveText("0 of 5 learned, 5 new");
     await wildlife.click();
@@ -605,10 +630,10 @@ test.describe("a vault in use", () => {
     test("the seeded history shows learned, due and new cards in every deck", async ({ obsidian, win }) => {
         await obsidian.openFile("Study.md", { mode: "preview" });
         const rows = win.locator(".markdown-reading-view .flashy-deck-row");
-        await expect(rows).toHaveCount(7);
+        await expect(rows).toHaveCount(8);
         // Spanish: cards 1 and 6 new, 2 and 7 missed yesterday, the other six learned.
-        await expect(rows.nth(4).locator(".flashy-deck-meta")).toHaveText("6 of 10 learned, 2 new");
-        await rows.nth(4).click();
+        await expect(rows.nth(5).locator(".flashy-deck-meta")).toHaveText("6 of 10 learned, 2 new");
+        await rows.nth(5).click();
         await expect(win.locator(".flashy-home-cell.is-new .flashy-home-n")).toHaveText("2");
         await expect(win.locator(".flashy-home-cell.is-learned .flashy-home-n")).toHaveText("6");
         expect(Number(await win.locator(".flashy-home-cell.is-today .flashy-home-n").textContent())).toBeGreaterThanOrEqual(4);

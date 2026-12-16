@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- One-line cards of the Spaced Repetition plugin are read: `Question::Answer` is one card and `Question:::Answer` makes two, one each way. Quiz Generator writes this format. They count only in a note that is already a deck (tagged `#flashcards`, also nested like `#flashcards/math`, or with a `flashy` property), so in any other note a Dataview `key:: value` field is never a card. Code, table rows, headings and `[key:: value]` fields are never cards, and in a `flashy` note a line already inside a heading section, list item, table row or callout is not read twice. Cards you already have keep their history.
+
 ## [0.12.0] - 2026-12-07
 
 ### Added

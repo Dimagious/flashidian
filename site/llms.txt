@@ -3,7 +3,9 @@
 Flashy is an Obsidian plugin (id flashidian) that finds flashcards in notes you
 already have. Headings, tables, lists and question callouts in a note with the
 property flashy: true become a deck as they are; a whole note can be one card;
-the multi-line ? format of the Spaced Repetition plugin works unchanged.
+the multi-line ? format and the one-line Q::A and Q:::A cards (in notes tagged
+#flashcards or with the flashy property) of the Spaced Repetition plugin work
+unchanged.
 Review is one card at a time with a tap to flip and a swipe (right when you
 know it, left to see it again), scheduled with FSRS. Besides cards there is a
 quiz, a reverse quiz and Match. Decks can also be made from pasted Quizlet,

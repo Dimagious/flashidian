@@ -66,8 +66,8 @@ describe("parseStructured", () => {
     it("reads a table when there are no headings, and only the table when asked", () => {
         const md = ["| Term | Meaning | Note |", "| :--- | --- | ---: |", "| MCP | Model Context Protocol | open |", "| a \\| b | pipe | |", "| empty | |", "", "- x - y"].join("\n");
         expect(parseStructured(md, "auto")).toEqual([
-            { front: "MCP", back: "Model Context Protocol\n\nopen", line: 2 },
-            { front: "a | b", back: "pipe", line: 3 },
+            { front: "MCP", back: "Model Context Protocol\n\nopen", line: 2, end: 2 },
+            { front: "a | b", back: "pipe", line: 3, end: 3 },
         ]);
         expect(parseStructured(md, "table")).toHaveLength(2);
         expect(parseStructured("| only |\n|---|\n| one |", "table")).toEqual([]);
@@ -263,9 +263,9 @@ describe("heading level", () => {
 
     it("level 2 is exactly what it was: same fronts, backs and lines (history stays)", () => {
         const expected = [
-            { front: "Section 1", back: "### Check myself\n\nAnswer one.\n\n#### Detail\n\nDeep detail.\n\n### Key terms\n\nTerms one.", line: 5 },
-            { front: "Section 2", back: "### Check myself\n\nAnswer two.\n\n### Unique\n\nOnly here.", line: 19 },
-            { front: "Section 1", back: "Back of a repeated level 2 front.", line: 31 },
+            { front: "Section 1", back: "### Check myself\n\nAnswer one.\n\n#### Detail\n\nDeep detail.\n\n### Key terms\n\nTerms one.", line: 5, end: 18 },
+            { front: "Section 2", back: "### Check myself\n\nAnswer two.\n\n### Unique\n\nOnly here.", line: 19, end: 28 },
+            { front: "Section 1", back: "Back of a repeated level 2 front.", line: 31, end: 33 },
         ];
         expect(parseStructured(note, "headings")).toEqual(expected);
         expect(parseStructured(note, "headings", { level: 2 })).toEqual(expected);

@@ -5,7 +5,8 @@ import { ProgressStore } from "./app/store";
 import { cardIds } from "./core/key";
 import { isSide } from "./core/side";
 import { type Card, parseCards } from "./core/parse";
-import { levelOf, modeOf, noteCard, noteFront, parseStructured } from "./core/structured";
+import { parseInline, readsInline } from "./core/inline";
+import { levelOf, modeOf, noteCard, noteFront, parseStructured, withoutSkipped } from "./core/structured";
 import { DecksBlock, parseBlock } from "./ui/decks-block";
 import { PasteModal } from "./ui/paste";
 import { PromptPicker } from "./ui/prompts";
@@ -140,7 +141,9 @@ export default class FlashyPlugin extends Plugin {
                 deck = decks.get(key) ?? { name: folderName, files: [], folder };
                 decks.set(key, deck);
             } else {
-                parsed = [...parseCards(text), ...(mode ? parseStructured(text, mode, options) : [])];
+                const structured = mode ? parseStructured(text, mode, options) : [];
+                // Last, so the `-2` suffix of a card that already had a key never moves.
+                parsed = [...parseCards(text), ...structured, ...(readsInline(text, fm) ? parseInline(withoutSkipped(text, options.skip), structured) : [])];
                 deck = { name: file.basename, files: [], note: file };
                 decks.set(`note:${file.path}`, deck);
             }

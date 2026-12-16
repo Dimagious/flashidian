@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardIds } from "./key";
+import { parseInline, readsInline } from "./inline";
 import { type Card, parseCards } from "./parse";
 import { parsePasted } from "./paste";
 import { buildMatch, MATCH_PAIRS } from "./match";
@@ -10,10 +11,25 @@ import { modeOf, noteCard, noteFront, parseStructured } from "./structured";
 /** The seed vault is the base of the e2e tests and the demo films; these checks keep it usable for both. */
 const VAULT = "e2e-vault.pristine";
 
+/** The properties of a seed note as main.ts reads them (the seed only uses `key: value` and `key: [a, b]`); same as e2e/history.ts. */
+function seedProperties(md: string): Record<string, unknown> | undefined {
+    const block = /^---\n([\s\S]*?)\n---/.exec(md.replace(/\r\n?/g, "\n"))?.[1];
+    if (block === undefined) return undefined;
+    const props: Record<string, unknown> = {};
+    for (const line of block.split("\n")) {
+        const m = /^([\w-]+):\s*(.*?)\s*$/.exec(line);
+        if (!m?.[1]) continue;
+        const v = m[2] ?? "";
+        props[m[1]] = v === "true" ? true : /^\[.*\]$/.test(v) ? v.slice(1, -1).split(",").map((t) => t.trim()) : v;
+    }
+    return props;
+}
+
 function deck(path: string): Card[] {
     const md = readFileSync(`${VAULT}/${path}`, "utf8");
     const mode = modeOf(/^flashy:\s*(\S+)\s*$/m.exec(md)?.[1]);
-    return mode && mode !== "note" ? parseStructured(md, mode) : parseCards(md);
+    const cards = mode && mode !== "note" ? parseStructured(md, mode) : parseCards(md);
+    return readsInline(md, seedProperties(md)) ? [...cards, ...parseInline(md, cards)] : cards;
 }
 
 const DECKS: [string, number][] = [
@@ -22,6 +38,7 @@ const DECKS: [string, number][] = [
     ["Decks/Geography - Capitals.md", 10],
     ["Decks/Cooking - Techniques.md", 8],
     ["Decks/Stars - The Night Sky.md", 6],
+    ["Decks/Music - Instruments.md", 9],
 ];
 
 describe("seed vault", () => {
@@ -71,6 +88,27 @@ describe("seed vault", () => {
         expect(cards.map((c) => c?.front)).toEqual(["Camel", "Elephant", "Hummingbird", "Why does an octopus have three hearts?", "Penguin"]);
         expect(cards[0]?.back.startsWith("A camel stores fat")).toBe(true);
         expect(new Set(cardIds(cards.filter((c) => c !== null)).map((c) => c.key)).size).toBe(5);
+    });
+
+    it("the music deck reads one-line cards: a list marker is dropped, ::: gives both directions", () => {
+        const cards = deck("Decks/Music - Instruments.md");
+        expect(cards.map((c) => c.front).slice(0, 3)).toEqual(["Violin", "Trumpet", "Timpani"]);
+        expect(cards[5]?.front).toBe("Piccolo");
+        expect(cards[6]?.back).toBe("Piccolo");
+        expect(cards[6]?.front).toBe("a small flute that plays an octave higher than the ordinary flute.");
+    });
+
+    it("the inline traps note keeps exactly the real cards, a note with only Dataview fields keeps none", () => {
+        const md = readFileSync(`${VAULT}/Edge cases/Inline traps.md`, "utf8");
+        expect(readsInline(md, { tags: ["flashcards/traps"] })).toBe(true);
+        expect(parseInline(md).map((c) => `${c.front}|${c.back}`)).toEqual([
+            "Real|a card",
+            "Both ways|two cards, and no third one",
+            "two cards, and no third one|Both ways",
+            "Sticky|an answer with a schedule",
+            "Next line|the comment below is part of this card",
+        ]);
+        expect(readsInline(readFileSync(`${VAULT}/Edge cases/Dataview fields.md`, "utf8"), { title: "Reading list" })).toBe(false);
     });
 
     it("the glossary keeps its callout, list and table inside the answers", () => {
