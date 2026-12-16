@@ -31,7 +31,7 @@ export const en = {
     study: (n: number): string => `Study ${n}`,
     allDone: "Done for today",
     nextOn: (d: string): string => `Next cards on ${d}`,
-    practiceAll: (n: number): string => `Go through all ${n}`,
+    modeCardsAria: (n: number): string => `Go through all ${n}. Practice round: it does not change the schedule.`,
     toDeck: "Back to the deck",
     practiceNote: "Practice round: it does not change the schedule.",
     setFolder: "Progress folder",

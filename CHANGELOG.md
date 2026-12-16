@@ -6,6 +6,10 @@
 
 - One-line cards of the Spaced Repetition plugin are read: `Question::Answer` is one card and `Question:::Answer` makes two, one each way. Quiz Generator writes this format. They count only in a note that is already a deck (tagged `#flashcards`, also nested like `#flashcards/math`, or with a `flashy` property), so in any other note a Dataview `key:: value` field is never a card. Code, table rows, headings and `[key:: value]` fields are never cards, and in a `flashy` note a line already inside a heading section, list item, table row or callout is not read twice. Cards you already have keep their history.
 
+### Changed
+
+- The Cards tile on the deck screen no longer changes the schedule. It goes through every card of the deck as a practice round and writes nothing to the review log, like the quizzes and Match, so going over a deck before an exam no longer resets cards that are not due or introduces new ones. The Study button, today's cards, is the only round that grades. The tile's tooltip and the end of the round say it is practice.
+
 ## [0.12.0] - 2026-12-07
 
 ### Added

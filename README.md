@@ -49,7 +49,7 @@ Copy a ready prompt, paste it with your notes into the assistant you use, and sa
 
 ## Quiz and Match
 
-Four ways through a deck: cards, a quiz, a reverse quiz, and Match, pairs against the clock with a best time per deck. The quizzes and Match leave the schedule alone.
+Four ways through a deck: cards, a quiz, a reverse quiz, and Match, pairs against the clock with a best time per deck. Only the Study button, today's cards, changes the schedule; the Cards tile goes through every card of the deck as practice, and the quizzes and Match leave the schedule alone too.
 
 <img alt="On a phone: the deck screen with four modes, a quiz where the right country for a capital turns green, and the Match grid where countries and capitals are tapped in pairs until a new best time" src="https://raw.githubusercontent.com/Dimagious/flashidian/HEAD/docs/screens/modes.gif" width="100%">
 

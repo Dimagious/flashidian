@@ -23,7 +23,7 @@ const THRESHOLD = 0.32;
 const SPRING_K = 0.00026;
 const SPRING_C = 0.019;
 
-/** A scheduled round writes every grade to the log; a practice round (the cards sent left, again) writes nothing. */
+/** A scheduled round (the Study button) writes every grade to the log; a practice round (every card, or the cards sent left, again) writes nothing. */
 type RoundKind = "scheduled" | "practice";
 
 /** Choices the plugin keeps for every review: the side a card shows first. */
@@ -213,7 +213,7 @@ export class ReviewModal extends Modal {
             b.createSpan({ cls: "flashy-mode-n", text: String(n) });
             b.addEventListener("click", run);
         };
-        mode("layers", this.t.modeCards, s.total, this.t.practiceAll(s.total), () => this.start(this.progress.items, "scheduled"));
+        mode("layers", this.t.modeCards, s.total, this.t.modeCardsAria(s.total), () => this.start(this.progress.items, "practice"));
         const quiz = this.makeQuiz(this.progress.items, false);
         if (quiz.length) mode("list-checks", this.t.modeQuiz, quiz.length, this.t.quizStart(quiz.length), () => this.startQuiz(quiz, false));
         const reverse = quiz.length ? this.makeQuiz(this.progress.items, true) : [];
@@ -774,8 +774,8 @@ export class ReviewModal extends Modal {
         const acts = done.createDiv({ cls: "flashy-acts" });
         if (again.length) {
             acts.createEl("button", { cls: "mod-cta", text: this.t.repeatN(again.length) }).addEventListener("click", () => this.start(again, "practice"));
-            done.createDiv({ cls: "flashy-home-note", text: this.t.practiceNote });
         }
+        if (again.length || this.kind === "practice") done.createDiv({ cls: "flashy-home-note", text: this.t.practiceNote });
         acts.createEl("button", { cls: again.length ? "" : "mod-cta", text: this.t.toDeck }).addEventListener("click", () => {
             this.progress.refresh();
             this.showDeck();

@@ -33,7 +33,7 @@ export const zh: Strings = {
     study: (n: number): string => `学习 ${n}`,
     allDone: "今天的复习完成",
     nextOn: (d: string): string => `下次复习：${d}`,
-    practiceAll: (n: number): string => `过一遍全部 ${n}`,
+    modeCardsAria: (n: number): string => `过一遍全部 ${n}。练习轮次：不改变复习计划。`,
     toDeck: "返回卡组",
     practiceNote: "练习轮次：不改变复习计划。",
     setFolder: "进度文件夹",
