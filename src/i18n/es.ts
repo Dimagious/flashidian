@@ -33,7 +33,7 @@ export const es: Strings = {
     study: (n) => `Estudiar ${n}`,
     allDone: "Listo por hoy",
     nextOn: (d) => `Próximas tarjetas el ${d}`,
-    practiceAll: (n) => `Repasar las ${n}`,
+    modeCardsAria: (n) => `Repasar las ${n}. Ronda de práctica: no cambia el calendario.`,
     toDeck: "Volver al mazo",
     practiceNote: "Ronda de práctica: no cambia el calendario.",
     setFolder: "Carpeta de progreso",

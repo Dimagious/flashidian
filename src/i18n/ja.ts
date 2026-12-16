@@ -33,7 +33,7 @@ export const ja: Strings = {
     study: (n) => `${n} 枚を学習`,
     allDone: "今日は完了",
     nextOn: (d) => `次のカードは ${d}`,
-    practiceAll: (n) => `${n} 枚すべてを通す`,
+    modeCardsAria: (n) => `${n} 枚すべてを通す。練習ラウンド: スケジュールは変わりません。`,
     toDeck: "デッキに戻る",
     practiceNote: "練習ラウンド: スケジュールは変わりません。",
     setFolder: "進捗フォルダ",

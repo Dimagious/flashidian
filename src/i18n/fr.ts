@@ -33,7 +33,7 @@ export const fr: Strings = {
     study: (n) => `Étudier ${n}`,
     allDone: "Terminé pour aujourd'hui",
     nextOn: (d) => `Prochaines cartes le ${d}`,
-    practiceAll: (n) => `Parcourir les ${n}`,
+    modeCardsAria: (n) => `Parcourir les ${n}. Tour d'entraînement : il ne change pas le planning.`,
     toDeck: "Retour au paquet",
     practiceNote: "Tour d'entraînement : il ne change pas le planning.",
     setFolder: "Dossier de progression",

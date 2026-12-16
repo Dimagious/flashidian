@@ -34,7 +34,7 @@ export const pt: Strings = {
     study: (n) => `Estudar ${n}`,
     allDone: "Pronto por hoje",
     nextOn: (d) => `Próximos cartões em ${d}`,
-    practiceAll: (n) => `Passar pelos ${n}`,
+    modeCardsAria: (n) => `Passar pelos ${n}. Rodada de prática: não muda o cronograma.`,
     toDeck: "Voltar ao baralho",
     practiceNote: "Rodada de prática: não muda o cronograma.",
     setFolder: "Pasta de progresso",

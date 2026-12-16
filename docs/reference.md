@@ -99,4 +99,4 @@ Or start from the command palette and the file explorer:
 - **Review cards in a folder**, a command and a ribbon button; every note in the folder and its subfolders.
 - **Review cards with Flashy** in the context menu of a folder.
 
-During a review: tap or Space to flip, swipe or the arrow keys to grade, Backspace to undo the last card (also after it was written to the log). At the end of a round Flashy offers the cards you sent left as a practice round, which does not change the schedule.
+During a review: tap or Space to flip, swipe or the arrow keys to grade, Backspace to undo the last card (also after it was written to the log). The Study button goes through today's cards and writes each grade to the log. The Cards tile goes through every card of the deck, due or not, and writes nothing, like the quizzes and Match: use it to go over a deck before an exam. At the end of a round Flashy offers the cards you sent left as a practice round, which does not change the schedule either.

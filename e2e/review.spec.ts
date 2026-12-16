@@ -638,6 +638,55 @@ test.describe("a vault in use", () => {
         await expect(win.locator(".flashy-home-cell.is-learned .flashy-home-n")).toHaveText("6");
         expect(Number(await win.locator(".flashy-home-cell.is-today .flashy-home-n").textContent())).toBeGreaterThanOrEqual(4);
     });
+
+    test("the Cards tile is practice: every card, swipes both ways, the log and the deck numbers unchanged", async ({ obsidian, win }) => {
+        const logText = (): Promise<string> =>
+            obsidian.evaluate(async (app: App) => {
+                const log = app.vault.getFileByPath("Flashy/log-demo.md");
+                return log ? app.vault.read(log) : "";
+            });
+        const logFiles = (): Promise<string[]> =>
+            obsidian.evaluate((app: App) => app.vault.getFiles().filter((f) => f.path.startsWith("Flashy/log-")).map((f) => f.path));
+        const before = await logText();
+        const filesBefore = await logFiles();
+        expect(before).not.toBe("");
+
+        await obsidian.openFile(SPANISH, { mode: "preview" });
+        await obsidian.runCommand("flashidian:review-note");
+        const counts = async (): Promise<string[]> => [
+            (await win.locator(".flashy-home-cell.is-today .flashy-home-n").textContent()) ?? "",
+            (await win.locator(".flashy-home-cell.is-new .flashy-home-n").textContent()) ?? "",
+            (await win.locator(".flashy-home-cell.is-learned .flashy-home-n").textContent()) ?? "",
+        ];
+        const countsBefore = await counts();
+        expect(countsBefore[1]).toBe("2");
+        expect(countsBefore[2]).toBe("6");
+
+        // Every card of the deck, not today's queue; the tile says it leaves the schedule alone.
+        await win.getByRole("button", { name: "Go through all 10. Practice round: it does not change the schedule." }).click();
+        await expect(win.locator(".flashy-count")).toHaveText("1 / 10");
+        await expect(win.locator(".flashy")).toHaveClass(/is-practice/);
+        for (let i = 0; i < 10; i++) {
+            await win.keyboard.press(i % 2 === 0 ? "ArrowRight" : "ArrowLeft");
+            if (i < 9) await expect(win.locator(".flashy-count")).toHaveText(`${i + 2} / 10`);
+        }
+        await expect(win.locator(".flashy-done")).toBeVisible();
+        await expect(win.locator(".flashy-pill.is-keep .flashy-n")).toHaveText("5");
+        await expect(win.locator(".flashy-home-note")).toHaveText("Practice round: it does not change the schedule.");
+
+        // "Repeat 5" stays practice, and undo does not touch the log either.
+        await win.getByRole("button", { name: "Repeat 5" }).click();
+        await win.keyboard.press("ArrowRight");
+        await win.getByRole("button", { name: "Undo last card" }).click();
+        await win.getByRole("button", { name: "Close" }).first().click();
+        await expect(win.locator(".flashy-modal")).toHaveCount(0);
+
+        expect(await logFiles()).toEqual(filesBefore);
+        expect(await logText()).toBe(before);
+
+        await obsidian.runCommand("flashidian:review-note");
+        expect(await counts()).toEqual(countsBefore);
+    });
 });
 
 test.describe("a summary under its old name", () => {
