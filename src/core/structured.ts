@@ -148,8 +148,10 @@ export function noteCard(markdown: string, front: string, basename: string, { sk
         if (end > 0) start = end + 1;
     }
     let body = replaceSr(lines.slice(start).join("\n")).trim();
-    const h1 = /^#\s+(.+?)\s*#*\s*(\n|$)/.exec(body);
-    if (h1?.[1] && h1[1].trim().toLowerCase() === basename.trim().toLowerCase()) body = body.slice(h1[0].length).trim();
+    const nl = body.indexOf("\n");
+    const first = nl < 0 ? body : body.slice(0, nl);
+    const h1 = headingOf(first);
+    if (h1?.level === 1 && h1.text.trim().toLowerCase() === basename.trim().toLowerCase()) body = body.slice(nl < 0 ? body.length : nl + 1).trim();
     return front.trim() && body ? { front: front.trim(), back: body, line: start } : null;
 }
 

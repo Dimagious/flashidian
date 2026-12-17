@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import type { App } from "obsidian";
 import { expect, test } from "./fixtures";
 import { demoHistory, importableCards } from "./history";
+import { cardIds } from "../src/core/key";
 
 const card = ".flashy-card[data-depth='0']";
 const SPANISH = "Decks/Spanish - Kitchen.md";
@@ -410,6 +411,28 @@ test("undo after the reviews were written appends a cancelling line", async ({ o
         .toBe("30");
     await obsidian.runCommand("flashidian:review-note");
     await expect(win.locator(".flashy-home-cell.is-new .flashy-home-n")).toHaveText("1");
+});
+
+test("Shuffle pressed while a swiped card is still flying grades that card, not one of the new order", async ({ obsidian, win }) => {
+    await obsidian.openFile(SPANISH, { mode: "preview" });
+    await obsidian.runCommand("flashidian:review-note");
+    await win.getByRole("button", { name: "Study 10" }).click();
+    await expect(win.locator(`${card} .flashy-term`)).toHaveText("la cuchara");
+    // Both clicks in one task: the Shuffle press lands while the card is still in the air.
+    await win.evaluate(() => {
+        document.querySelector<HTMLElement>(".flashy-btn.is-keep")?.click();
+        document.querySelector<HTMLElement>(".flashy-btn[aria-label='Shuffle']")?.click();
+    });
+    await expect(win.locator(".flashy-count")).toHaveText("2 / 10");
+    await win.getByRole("button", { name: "Close" }).first().click();
+    const first = cardIds([{ front: "la cuchara", back: "", line: 0, end: 0 }])[0]?.key;
+    await expect
+        .poll(() => obsidian.evaluate(async (app: App) => {
+            const log = app.vault.getFiles().find((f) => f.path.startsWith("Flashy/log-"));
+            const lines = log ? (await app.vault.read(log)).split("\n").filter((l) => /^\d{4}-/.test(l)) : [];
+            return lines.map((l) => `${l.split(" ")[1]} ${l.split(" ")[2]}`);
+        }))
+        .toEqual([`${first} 3`]);
 });
 
 test("a quiz: pick the term for a definition, a right pick moves on, a wrong one waits, then retry the missed", async ({ obsidian, win }) => {
