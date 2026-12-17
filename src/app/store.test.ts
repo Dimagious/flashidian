@@ -1,5 +1,6 @@
 import type { App, TFile } from "obsidian";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SeedEntry } from "../core/log";
 import type { Deck } from "./progress";
 
 /** Just enough of `obsidian` for the store: paths and a flat `key: value` properties block. */
@@ -81,6 +82,7 @@ function setup(initial: Record<string, string>) {
             cachedRead: async (f: Fake): Promise<string> => f.content,
             getFiles: (): Fake[] => [...files.values()],
             rename,
+            process: async (f: Fake, fn: (text: string) => string): Promise<void> => void (f.content = fn(f.content)),
         },
         fileManager: { processFrontMatter, trashFile, renameFile, generateMarkdownLink: (): string => "[[Note]]" },
         metadataCache: { getFileCache: (f: Fake): { frontmatter: Record<string, unknown> } => ({ frontmatter: props(f.content) }) },
@@ -197,5 +199,34 @@ describe("summary migration", () => {
         expect(t.rename).not.toHaveBeenCalled();
         expect(t.files.has("Flashy/Animals (notes).md")).toBe(true);
         expect(t.files.has("Flashy/Animals.md")).toBe(true);
+    });
+});
+
+describe("seeds in the store", () => {
+    beforeEach(() => vi.stubGlobal("window", { setTimeout: (): number => 1, clearTimeout: (): void => undefined }));
+    afterEach(() => vi.unstubAllGlobals());
+    const seed = (key: string): SeedEntry => ({ at: new Date("2026-12-01T09:00:00.000Z"), key, kind: "S", back: "b", s: 30, d: 5, due: new Date("2026-12-20T00:00:00.000Z"), last: new Date("2026-11-20T00:00:00.000Z"), reps: 4, lapses: 1, src: "sr" });
+
+    it("writes a batch to this device's log at once, and a fresh store replays it; a second batch for the same key changes nothing", async () => {
+        const t = setup({});
+        await t.store.seed([seed("a"), seed("b")]);
+        const log = t.files.get("Flashy/log-abcd1234.md")?.content ?? "";
+        expect(log.split("\n").filter((l) => / S s=30;/.test(l))).toHaveLength(2);
+        const states = await t.store.load();
+        expect(states.get("a")?.fsrs.stability).toBe(30);
+        await t.store.seed([{ ...seed("a"), at: new Date("2026-12-09T09:00:00.000Z"), s: 99 }]);
+        expect((await t.store.load()).get("a")?.fsrs.stability).toBe(30);
+    });
+
+    it("undo takes back the last grade, never a seed", async () => {
+        const t = setup({});
+        await t.store.seed([seed("a")]);
+        t.store.unrecord("a");
+        expect(t.store.current().get("a")?.fsrs.stability).toBe(30);
+        t.store.record({ at: new Date("2026-12-02T09:00:00.000Z"), key: "a", rating: 3, back: "b" });
+        await t.store.flush();
+        t.store.unrecord("a");
+        await t.store.flush();
+        expect(t.store.current().get("a")?.fsrs.reps).toBe(4);
     });
 });

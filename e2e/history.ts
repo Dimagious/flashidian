@@ -3,6 +3,7 @@ import { cardIds } from "../src/core/key";
 import { type Entry, newLog } from "../src/core/log";
 import { parseInline, readsInline } from "../src/core/inline";
 import { parseCards } from "../src/core/parse";
+import { readSchedule, srOf } from "../src/core/sr";
 import { modeOf, parseStructured } from "../src/core/structured";
 
 /**
@@ -45,4 +46,32 @@ export function demoHistory(now: Date, folder = "e2e-vault.pristine/Decks"): str
     }
     entries.sort((a, b) => a.at.getTime() - b.at.getTime());
     return newLog("demo", entries);
+}
+
+/**
+ * How many cards of the seed vault carry a readable Spaced Repetition schedule (the notes the import reads: `?` and
+ * one-line cards, not those of a `flashy: note` or a heading deck).
+ */
+export function importableCards(folder = "e2e-vault.pristine"): number {
+    let n = 0;
+    const walk = (dir: string): void => {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+            if (e.isDirectory()) walk(`${dir}/${e.name}`);
+            else if (e.name.endsWith(".md")) {
+                const md = readFileSync(`${dir}/${e.name}`, "utf8");
+                const props = seedProperties(md);
+                const mode = modeOf(props?.flashy);
+                if (mode === "note") continue;
+                const cards = mode ? parseStructured(md, mode) : [];
+                const all = [...parseCards(md), ...cards, ...(readsInline(md, props) ? parseInline(md, cards) : [])];
+                for (const c of all) {
+                    const sr = srOf(c);
+                    const read = sr === undefined ? null : readSchedule(sr);
+                    if (read && read !== "placeholder") n++;
+                }
+            }
+        }
+    };
+    walk(folder);
+    return n;
 }

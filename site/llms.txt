@@ -15,8 +15,8 @@ choice. It works on desktop and on phones, in eight languages.
 Flashy never writes into the notes that hold the cards. Progress goes to plain
 Markdown files in a Flashy folder of the vault, one log per device, so two
 devices do not conflict. Flashy makes no network requests, calls no model and
-has no analytics. Your Spaced Repetition history does not carry over: Flashy
-keeps its own schedule.
+has no analytics. You can import your Spaced Repetition history once, with a
+command; Flashy then keeps its own schedule.
 
 Site: https://dimagious.github.io/flashidian/
 Repository: https://github.com/Dimagious/flashidian

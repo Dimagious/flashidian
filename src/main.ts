@@ -5,8 +5,10 @@ import { ProgressStore } from "./app/store";
 import { cardIds } from "./core/key";
 import { isSide } from "./core/side";
 import { type Card, parseCards } from "./core/parse";
+import { planImport, srOf } from "./core/sr";
 import { parseInline, readsInline } from "./core/inline";
 import { levelOf, modeOf, noteCard, noteFront, parseStructured, withoutSkipped } from "./core/structured";
+import { ImportModal } from "./ui/sr-import";
 import { DecksBlock, parseBlock } from "./ui/decks-block";
 import { PasteModal } from "./ui/paste";
 import { PromptPicker } from "./ui/prompts";
@@ -54,6 +56,12 @@ export default class FlashyPlugin extends Plugin {
             id: "paste-deck",
             name: t.cmdPaste,
             callback: () => new PasteModal(this.app, this.app.workspace.getActiveFile()?.parent ?? this.app.vault.getRoot()).open(),
+        });
+
+        this.addCommand({
+            id: "import-sr",
+            name: t.cmdImport,
+            callback: () => void this.importHistory(),
         });
 
         this.addCommand({
@@ -115,6 +123,13 @@ export default class FlashyPlugin extends Plugin {
      * of its own; notes that are one card each (`flashy: note`) make one deck per folder.
      */
     private async build(files: TFile[]): Promise<DeckProgress | null> {
+        const { cards, decks } = await this.collect(files);
+        if (!cards.length) return null;
+        return new DeckProgress(cards, decks, this.store, () => this.settings.newPerDay);
+    }
+
+    /** The cards of these notes with their keys, and the decks they belong to. The one place cards are read from notes. */
+    private async collect(files: TFile[]): Promise<{ cards: DeckCard[]; decks: Deck[] }> {
         const progressDir = `${this.settings.folder}/`;
         const notes = files.filter((f) => !f.path.startsWith(progressDir));
         const cards: DeckCard[] = [];
@@ -158,9 +173,35 @@ export default class FlashyPlugin extends Plugin {
             });
             if (added) deck.files.push(file);
         }
-        if (!cards.length) return null;
-        const withCards = Array.from(decks.values()).filter((d) => d.files.length);
-        return new DeckProgress(cards, withCards, this.store, () => this.settings.newPerDay);
+        return { cards, decks: Array.from(decks.values()).filter((d) => d.files.length) };
+    }
+
+    /**
+     * Reads the Spaced Repetition schedules in the vault's notes and, after a confirmation, writes them as seeds to this
+     * device's log. The notes are only read.
+     */
+    private async importHistory(): Promise<void> {
+        const t = strings();
+        const states = await this.store.load();
+        const { cards } = await this.collect(this.app.vault.getMarkdownFiles().sort((a, b) => a.path.localeCompare(b.path)));
+        const plan = planImport(
+            cards.map((c) => ({ id: c.id, sr: srOf(c.card) })),
+            states,
+            new Date(),
+        );
+        if (!plan.seeds.length) {
+            new Notice(t.importNothing(plan.existing, plan.unreadable));
+            return;
+        }
+        new ImportModal(this.app, { ready: plan.seeds.length, existing: plan.existing, unreadable: plan.unreadable }, async () => {
+            try {
+                await this.store.seed(plan.seeds);
+                new Notice(t.importDone(plan.seeds.length, plan.existing + plan.unreadable));
+            } catch (e) {
+                console.error("Flashy: the import failed", e);
+                new Notice(t.importFailed(e instanceof Error ? e.message : String(e)));
+            }
+        }).open();
     }
 }
 

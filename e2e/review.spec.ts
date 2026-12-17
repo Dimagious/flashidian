@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import type { App } from "obsidian";
 import { expect, test } from "./fixtures";
-import { demoHistory } from "./history";
+import { demoHistory, importableCards } from "./history";
 
 const card = ".flashy-card[data-depth='0']";
 const SPANISH = "Decks/Spanish - Kitchen.md";
@@ -760,4 +760,44 @@ test.describe("a heading level and a skipped heading", () => {
         await win.getByRole("button", { name: "Study 3" }).click();
         await expect(win.locator(`${card} .flashy-term`)).toHaveText("Section 1 › Check myself");
     });
+});
+
+test("importing Spaced Repetition history seeds the log once, the deck shows learned and due as the dates say, and the notes stay as they are", async ({ obsidian, win }) => {
+    const NOTE = "Edge cases/SR history.md";
+    const expected = importableCards();
+    const logLines = (): Promise<string[]> =>
+        obsidian.evaluate(async (app: App) => {
+            const log = app.vault.getFiles().find((f) => f.path.startsWith("Flashy/log-"));
+            return log ? (await app.vault.read(log)).split("\n").filter((l) => /^\d{4}-\d\d-\d\dT/.test(l)) : [];
+        });
+    await obsidian.openFile("Welcome.md", { mode: "preview" });
+    await obsidian.runCommand("flashidian:import-sr");
+    await expect(win.locator(".flashy-import-modal")).toContainText(`Cards to import: ${expected}.`);
+    await expect(win.locator(".flashy-import-modal")).toContainText("Skipped because they already have Flashy history: 0.");
+    await expect(win.locator(".flashy-import-modal")).toContainText("Skipped because the schedule cannot be read: 1.");
+    await expect(win.locator(".flashy-import-modal")).toContainText("Update Flashy on every device before importing");
+    await win.getByRole("button", { name: "Import" }).click();
+    await expect(win.locator(".notice")).toContainText(`Imported the history of ${expected} cards, skipped 1.`);
+
+    const lines = await logLines();
+    expect(lines).toHaveLength(expected);
+    expect(lines.every((l) => l.split(" ")[2] === "S" && l.split(" ").length === 5)).toBe(true);
+    expect(lines.filter((l) => l.includes("src=sr"))).toHaveLength(expected);
+
+    // The second run has nothing left to seed.
+    await obsidian.clearNotices();
+    await obsidian.runCommand("flashidian:import-sr");
+    await expect(win.locator(".notice")).toContainText(`No Spaced Repetition history to import. Skipped: ${expected} already in Flashy, 1 unreadable.`);
+    expect(await logLines()).toHaveLength(expected);
+
+    // Learned (not due): Mercury, boiling point, 144 forward, gold. Due: the ocean, 144 reversed. New: the placeholder, the broken one, the plain one.
+    await obsidian.openFile(NOTE, { mode: "preview" });
+    await obsidian.runCommand("flashidian:review-note");
+    await expect(win.locator(".flashy-home-cell.is-learned .flashy-home-n")).toHaveText("4");
+    await expect(win.locator(".flashy-home-cell.is-new .flashy-home-n")).toHaveText("3");
+    await expect(win.locator(".flashy-home-cell.is-today .flashy-home-n")).toHaveText("5");
+    await win.getByRole("button", { name: "Close" }).first().click();
+
+    const text = await obsidian.evaluate(async (app: App, path: string) => app.vault.read(app.vault.getFileByPath(path)!), NOTE);
+    expect(text).toBe(readFileSync(`e2e-vault.pristine/${NOTE}`, "utf8"));
 });

@@ -16,6 +16,12 @@ spoon
 
 The front is the paragraph above a line with only `?` (or `??`), the back is the paragraph below it. Frontmatter, fenced code and the Spaced Repetition plugin's scheduling comments are skipped.
 
+### History from the Spaced Repetition plugin
+
+Run the command **Import history from Spaced Repetition** once. Flashy reads the plugin's `<!--SR:...-->` comments (its FSRS mode and its older SM-2 mode) of every `?`, `??`, `Q::A` and `Q:::A` card in the vault, shows how many cards it will take and how many it skips (cards that already have Flashy history, schedules it cannot read), and after you confirm writes each card's schedule to this device's log in the Flashy folder. A card keeps its due date and its stability; from the next review Flashy continues from there. Update Flashy on every device before importing: a device on an older version shows the imported cards as new. Your notes are never changed, and running the command again imports nothing twice. Cards from headings, tables, lists, callouts and whole notes have no Spaced Repetition schedule and start from zero.
+
+An SM-2 schedule (`!2026-12-01,3,250`) becomes a card whose stability is its interval in days, whose last review is the due date minus the interval, and whose difficulty follows the ease factor the way the plugin itself converts it when it switches to FSRS: 130 and below is 10, 370 and above is 1, the default 250 is 5.5. Due dates written `YYYY-MM-DD` or `DD-MM-YYYY` are read; a schedule whose last review would lie in the future, or that is otherwise malformed, is skipped and counted as unreadable. A card that is already due or learned in the old plugin never counts as a new card in Flashy. An FSRS schedule is taken as it is. For a `Q:::A` card the first schedule goes to the card read front to back and the second to the reversed one, the order the plugin uses; `?` and `??` take the first.
+
 ### Cards from notes you already have
 
 Add `flashy: true` to the properties of a note and Flashy finds the cards in it, no special syntax:

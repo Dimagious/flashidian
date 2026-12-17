@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { cardIds, hash, normalize } from "./key";
-import { appendLog, type Entry, formatEntry, merge, newLog, parseLog } from "./log";
+import { appendLog, type Entry, formatEntry, type GradeEntry, merge, newLog, parseLog } from "./log";
 import { attach, localDay, replay, startedToday, stats, todayQueue } from "./schedule";
 
 const at = (iso: string): Date => new Date(iso);
-const entry = (iso: string, key: string, rating: Entry["rating"], back = "b"): Entry => ({ at: at(iso), key, rating, back });
+const entry = (iso: string, key: string, rating: GradeEntry["rating"], back = "b"): GradeEntry => ({ at: at(iso), key, rating, back });
 
 describe("card keys", () => {
     it("ignore markdown, spacing and case", () => {

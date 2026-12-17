@@ -64,7 +64,8 @@ Every card event carries the answer hash in the last field, like a grade. Withou
 
 - **A seed applies only to a card with no Flashy history yet.** If any grade or earlier seed for that key precedes it in the merged order, the seed is ignored. So a second import, or two devices importing the same deck, changes nothing. The earliest seed wins.
 - A grade after a seed continues from the seeded state, as if the seed were the card's last review.
-- `firstDay` (the new-per-day count) of a seeded card is the day of its `last` review, not the day of the import: an imported card is not a new card today.
+- A seeded card has no `firstDay` (it is empty, and a later grade keeps it empty): an imported card is never counted as a new card of any day, not even when its `last` review in the old plugin was today. (Amended during B-14: the first draft used the day of `last`, which made a card reviewed in the old plugin today count against new-per-day.)
+- A seed whose `last` is after its own time or after `due` is not a line: FSRS rejects a negative interval, and one such line would stop every replay. `parseLog` drops it, the import counts it as unreadable, and `replay` skips any line FSRS throws on, with a warning, so no single line can break the vault.
 - `last` (the last rating) of a seeded card is `3`, so it counts as learned while it is not due.
 
 ### Mapping from Spaced Repetition
@@ -72,7 +73,7 @@ Every card event carries the answer hash in the last field, like a grade. Withou
 Spaced Repetition keeps its schedule in a comment after the card (`src/data/constants.ts` in st3v3nmw/obsidian-spaced-repetition, checked 2026-12-16). Only the notes data store exists, other stores are commented out.
 
 - **FSRS mode** (since May 2026): `<!--SR:!fsrs,<due>,<interval>,<stability>,<difficulty>,<state>,<reps>,<lapses>,<learningSteps>,<lastReview>-->`. Taken as it is: stability, difficulty, due, last review, reps, lapses. No conversion.
-- **SM-2 mode**: `<!--SR:!<due date>,<interval days>,<ease>-->`, and for a card with two sides (`:::`, `??`) one triple per side in a row: `!d1,i1,e1!d2,i2,e2`. Mapping: stability = interval in days, `last` = due minus interval, difficulty from ease on FSRS's 1 to 10 scale (ease 250, SR's default, maps to 5; lower ease, harder card). The exact difficulty formula and its tests belong to B-14.
+- **SM-2 mode**: `<!--SR:!<due date>,<interval days>,<ease>-->`, and for a card with two sides (`:::`, `??`) one triple per side in a row: `!d1,i1,e1!d2,i2,e2`. Mapping: stability = interval in days, `last` = due minus interval, difficulty from ease with SR's own conversion (`easeToDifficulty`: a straight line from ease 130 and below = 10 to ease 370 and above = 1, so SR's default 250 is 5.5, also for a missing ease), the one SR applies when its user switches to FSRS. (Amended during B-14: the first draft said "250 maps to 5".) A side with SR's placeholder due date `2000-01-01` (any interval and ease) or an FSRS schedule without a last review has no history and is not counted as unreadable.
 - The order of the triples follows the order of the card's sides in SR. B-14 states how a Flashy card (front to back, or the reversed `:::` card) finds its triple, with a test.
 - The import never writes to notes. It reads the comments, writes seeds to this device's log, and reports how many cards it seeded and skipped.
 
