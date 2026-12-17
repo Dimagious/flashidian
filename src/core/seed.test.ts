@@ -4,6 +4,7 @@ import { cardIds } from "./key";
 import { parseInline, readsInline } from "./inline";
 import { type Card, parseCards } from "./parse";
 import { parsePasted } from "./paste";
+import { planImport, srOf } from "./sr";
 import { buildMatch, MATCH_PAIRS } from "./match";
 import { buildQuiz, plainTerm } from "./quiz";
 import { modeOf, noteCard, noteFront, parseStructured } from "./structured";
@@ -124,6 +125,24 @@ describe("seed vault", () => {
         expect(cardIds(cards)[2]?.key).toMatch(/-2$/);
         // Longer than the 280 characters a quiz question shows.
         expect(cards[5]?.back.length ?? 0).toBeGreaterThan(280);
+    });
+
+    it("the SR history note: nine cards, six schedules to seed (the placeholder is no history), one unreadable", () => {
+        const md = readFileSync(`${VAULT}/Edge cases/SR history.md`, "utf8");
+        expect(readsInline(md, { tags: ["flashcards"] })).toBe(true);
+        const cards = [...parseCards(md), ...parseInline(md)];
+        expect(cards).toHaveLength(9);
+        const plan = planImport(
+            cardIds(cards).map((id, i) => {
+                const card = cards[i];
+                return { id, sr: card ? srOf(card) : undefined };
+            }),
+            new Map(),
+            new Date("2026-12-16T10:00:00.000Z"),
+        );
+        expect(plan.seeds).toHaveLength(6);
+        expect(plan.unreadable).toBe(1);
+        expect(plan.seeds.filter((s) => s.due.getTime() > Date.parse("2026-12-16T10:00:00.000Z"))).toHaveLength(4);
     });
 
     it("the Quizlet export pastes as eight cards", () => {

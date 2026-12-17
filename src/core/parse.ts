@@ -1,3 +1,5 @@
+import { replaceSr, srSegments, tagSr } from "./sr";
+
 /** One flashcard read from a note. `line` is the 0-based line of the `?` separator, for jumping back to the source. */
 export interface Card {
     front: string;
@@ -9,7 +11,6 @@ export interface Card {
 
 const SEPARATOR = /^\?{1,2}$/;
 export const FENCE = /^\s*(```|~~~)/;
-const SR_COMMENT = /<!--SR:[^>]*-->/g;
 
 /** A `?` card's paragraphs in a note: the separator line `at`, the first line of the front and the last of the back. */
 export interface QuestionBlock {
@@ -60,12 +61,14 @@ export function parseCards(markdown: string): Card[] {
     const cards: Card[] = [];
     for (const { top, at, bottom } of questionBlocks(lines)) {
         const front = lines.slice(top, at).join("\n").trim();
-        const back = lines
-            .slice(at + 1, bottom + 1)
-            .join("\n")
-            .replace(SR_COMMENT, "")
-            .trim();
-        if (front && back) cards.push({ front, back, line: at });
+        const raw = lines.slice(at + 1, bottom + 1).join("\n");
+        const back = replaceSr(raw).trim();
+        if (front && back) {
+            const card: Card = { front, back, line: at };
+            // `?` and `??` are one card front to back: the first schedule of the comment.
+            tagSr(card, srSegments(raw), 0);
+            cards.push(card);
+        }
     }
     return cards;
 }

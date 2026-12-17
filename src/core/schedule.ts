@@ -1,6 +1,6 @@
-import { type Card as FsrsCard, createEmptyCard, fsrs, generatorParameters } from "ts-fsrs";
+import { type Card as FsrsCard, createEmptyCard, fsrs, generatorParameters, State } from "ts-fsrs";
 import type { CardId } from "./key";
-import type { Entry } from "./log";
+import { type Entry, type GradeEntry, isSeed, type SeedEntry } from "./log";
 
 /**
  * No fuzz, so every device replays the same logs into the same due dates. No short-term steps: a swipe left brings
@@ -14,10 +14,10 @@ export interface CardState {
     fsrs: FsrsCard;
     /** Answer hash at the last review, to find the card again after its front was edited. */
     back: string;
-    /** Day of the first review, local time, YYYY-MM-DD: counts new cards per day. */
+    /** Day of the first review, local time, YYYY-MM-DD: counts new cards per day. Empty for a card that came from an import. */
     firstDay: string;
     /** The last rating: a card sent left is not learned, even while it waits for tomorrow. */
-    last: Exclude<Entry["rating"], 0>;
+    last: Exclude<GradeEntry["rating"], 0>;
 }
 
 export function localDay(d: Date): string {
@@ -25,15 +25,51 @@ export function localDay(d: Date): string {
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** Replays merged log entries into the current state of every card key ever reviewed. */
+const DAY = 24 * 60 * 60 * 1000;
+
+/** The state a seed stands for: the card as its last review left it, so a later grade continues from there. */
+function seeded(e: SeedEntry): CardState {
+    const card: FsrsCard = {
+        ...createEmptyCard(e.last),
+        due: e.due,
+        stability: e.s,
+        difficulty: e.d,
+        scheduled_days: Math.max(0, Math.round((e.due.getTime() - e.last.getTime()) / DAY)),
+        reps: e.reps,
+        lapses: e.lapses,
+        state: State.Review,
+        last_review: e.last,
+    };
+    // No first day: an imported card is never a new card of any day, even if its last review in the old plugin was today
+    // (a later grade keeps that). Counted as kept, so it is learned while it is not due.
+    return { key: e.key, fsrs: card, back: e.back, firstDay: "", last: 3 };
+}
+
+/**
+ * Replays merged log entries into the current state of every card key ever reviewed. A rating 0 cancels grades only. A
+ * seed (an import) applies only to a key with no grade or seed before it, so the earliest seed wins and a second
+ * import changes nothing; a grade that follows continues from the seeded card (ADR 0002).
+ */
 export function replay(entries: readonly Entry[]): Map<string, CardState> {
-    const cancelled = new Set(entries.filter((e) => e.rating === 0).map((e) => `${e.key} ${e.back}`));
+    const cancelled = new Set<string>();
+    for (const e of entries) if (!isSeed(e) && e.rating === 0) cancelled.add(`${e.key} ${e.back}`);
     const states = new Map<string, CardState>();
     for (const e of entries) {
+        if (isSeed(e)) {
+            if (!states.has(e.key)) states.set(e.key, seeded(e));
+            continue;
+        }
         if (e.rating === 0 || cancelled.has(`${e.key} ${e.at.getTime()}`)) continue;
         const prev = states.get(e.key);
         const card: FsrsCard = prev ? prev.fsrs : createEmptyCard(e.at);
-        const next = scheduler.next(card, e.at, e.rating).card;
+        let next: FsrsCard;
+        try {
+            next = scheduler.next(card, e.at, e.rating).card;
+        } catch (err) {
+            // One line FSRS cannot take (a review dated before the card's last one) must not take the whole replay down.
+            console.warn(`Flashy: skipped a log line of ${e.key} at ${e.at.toISOString()}`, err);
+            continue;
+        }
         states.set(e.key, { key: e.key, fsrs: next, back: e.back, firstDay: prev?.firstDay ?? localDay(e.at), last: e.rating });
     }
     return states;

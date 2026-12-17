@@ -1,5 +1,5 @@
 import { type App, getFrontMatterInfo, normalizePath, parseYaml, type TFile } from "obsidian";
-import { appendLog, type Entry, merge, newLog, parseLog } from "../core/log";
+import { appendLog, type Entry, type GradeEntry, isSeed, merge, newLog, parseLog, type SeedEntry } from "../core/log";
 import { readBest } from "../core/match";
 import type { Deck } from "./progress";
 import { type CardState, replay, type Stats } from "../core/schedule";
@@ -69,14 +69,21 @@ export class ProgressStore {
      */
     unrecord(key: string): void {
         const last = this.pending[this.pending.length - 1];
-        if (last && last.key === key && last.rating !== 0) {
+        if (last && !isSeed(last) && last.key === key && last.rating !== 0) {
             this.pending.pop();
             return;
         }
-        const all = merge([this.entries, this.pending]);
-        const cancelled = new Set(all.filter((e) => e.rating === 0).map((e) => `${e.key} ${e.back}`));
-        const target = all.filter((e) => e.key === key && e.rating !== 0 && !cancelled.has(`${e.key} ${e.at.getTime()}`)).pop();
+        // Grades only: a seed is no review to take back.
+        const grades = merge([this.entries, this.pending]).filter((e): e is GradeEntry => !isSeed(e));
+        const cancelled = new Set(grades.filter((e) => e.rating === 0).map((e) => `${e.key} ${e.back}`));
+        const target = grades.filter((e) => e.key === key && e.rating !== 0 && !cancelled.has(`${e.key} ${e.at.getTime()}`)).pop();
         if (target) this.record({ at: new Date(), key, rating: 0, back: String(target.at.getTime()) });
+    }
+
+    /** Writes seeds of an import to this device's log in one batch, now. */
+    async seed(seeds: readonly SeedEntry[]): Promise<void> {
+        this.pending.push(...seeds);
+        await this.flush();
     }
 
     async flush(): Promise<void> {

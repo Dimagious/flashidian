@@ -1,4 +1,5 @@
 import { normalize } from "./key";
+import { replaceSr } from "./sr";
 import type { Card } from "./parse";
 
 /**
@@ -146,7 +147,7 @@ export function noteCard(markdown: string, front: string, basename: string, { sk
         const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
         if (end > 0) start = end + 1;
     }
-    let body = lines.slice(start).join("\n").replace(/<!--SR:[^>]*-->/g, "").trim();
+    let body = replaceSr(lines.slice(start).join("\n")).trim();
     const h1 = /^#\s+(.+?)\s*#*\s*(\n|$)/.exec(body);
     if (h1?.[1] && h1[1].trim().toLowerCase() === basename.trim().toLowerCase()) body = body.slice(h1[0].length).trim();
     return front.trim() && body ? { front: front.trim(), back: body, line: start } : null;

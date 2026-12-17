@@ -1,4 +1,5 @@
 import { bodyStart, type Card, FENCE, questionBlocks } from "./parse";
+import { replaceSr, srSegments, tagSr } from "./sr";
 import { modeOf } from "./structured";
 
 /**
@@ -10,7 +11,6 @@ import { modeOf } from "./structured";
  */
 
 const SR_ONLY = /^<!--SR:[^>]*-->$/;
-const SR_COMMENT = /<!--SR:[^>]*-->/g;
 const HEADING = /^\s{0,3}#{1,6}(\s|$)/;
 const LIST_MARKER = /^\s*(?:[-*+]|\d{1,9}[.)])\s+/;
 const QUOTE = /^\s*>[>\s]*/;
@@ -138,16 +138,26 @@ export function parseInline(markdown: string, structured: readonly Card[] = []):
         }
         if (inMath || taken.has(i) || HEADING.test(raw) || raw.trimStart().startsWith("|")) continue;
         if (/^(?: {4}|\t)/.test(raw) && !LIST_MARKER.test(raw)) continue;
-        const text = raw.replace(SR_COMMENT, (m) => " ".repeat(m.length));
+        const text = replaceSr(raw, (m) => " ".repeat(m.length));
         const masked = blankCode(text).replace(FIELD, (m) => " ".repeat(m.length));
         const found = delimiter(masked);
         if (!found) continue;
         const front = text.slice(0, found.at).replace(QUOTE, "").replace(LIST_MARKER, "").trim();
         const back = text.slice(found.at + found.len).trim();
         if (!front || !back) continue;
-        cards.push({ front, back, line: i });
-        if (found.len === 3) cards.push({ front: back, back: front, line: i });
-        if (SR_ONLY.test((lines[i + 1] ?? "").trim())) i++;
+        // The comment is on the line or alone on the next one; `:::` has the forward schedule first, the reversed second.
+        const own = srSegments(raw);
+        const nextOnly = SR_ONLY.test((lines[i + 1] ?? "").trim());
+        const segments = own.length || !nextOnly ? own : srSegments(lines[i + 1] ?? "");
+        const forward: Card = { front, back, line: i };
+        tagSr(forward, segments, 0);
+        cards.push(forward);
+        if (found.len === 3) {
+            const reverse: Card = { front: back, back: front, line: i };
+            tagSr(reverse, segments, 1);
+            cards.push(reverse);
+        }
+        if (nextOnly) i++;
     }
     return cards;
 }
