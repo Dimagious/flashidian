@@ -12,6 +12,13 @@
 
 - The Cards tile on the deck screen no longer changes the schedule. It goes through every card of the deck as a practice round and writes nothing to the review log, like the quizzes and Match, so going over a deck before an exam no longer resets cards that are not due or introduces new ones. The Study button, today's cards, is the only round that grades. The tile's tooltip and the end of the round say it is practice.
 
+### Fixed
+
+- One summary note that cannot be written (its properties do not parse) no longer stops the summaries of the decks after it, or the refresh of the deck list when you close a review. Flashy logs a warning with the path of that summary note and goes on.
+- A note that is one card and starts with a heading line of thousands of spaces no longer freezes Obsidian for seconds while the deck is built.
+- Pressing Shuffle while a swiped card is still flying no longer grades the first card of the new order. Shuffle is ignored until the card has landed.
+- Closing a review right after the last card no longer risks counting the round before its log was written, which could show the deck as not learned yet.
+
 ## [0.12.0] - 2026-12-07
 
 ### Added

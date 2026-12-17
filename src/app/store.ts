@@ -19,6 +19,8 @@ export class ProgressStore {
     private entries: Entry[] = [];
     private pending: Entry[] = [];
     private timer: number | null = null;
+    /** The flush in flight, or the last one done; never rejects. */
+    private writing: Promise<void> = Promise.resolve();
     /** Migrations of old summary names in flight, by the old path, so two writes do not move the same file twice. */
     private readonly migrating = new Map<string, Promise<void>>();
 
@@ -86,20 +88,42 @@ export class ProgressStore {
         await this.flush();
     }
 
+    /**
+     * Writes what is pending. Flushes run one after another, and a call waits for the one in flight even with nothing
+     * new to write: the end-of-round save and the save on close would otherwise count the cards before the log file
+     * exists. A batch counts in `entries` from the moment it is taken, so `current()` never misses it; a write that
+     * fails puts it back in `pending` and rejects.
+     */
     async flush(): Promise<void> {
         if (this.timer !== null) {
             window.clearTimeout(this.timer);
             this.timer = null;
         }
-        if (!this.pending.length) return;
         const batch = this.pending;
         this.pending = [];
+        if (batch.length) this.entries = merge([this.entries, batch]);
+        const run = this.writing.then(async () => {
+            if (!batch.length) return;
+            try {
+                await this.append(batch);
+            } catch (e) {
+                // Not written: take it back from `entries` and queue it again, so the next flush writes it and nothing counts twice.
+                const failed = new Set<Entry>(batch);
+                this.entries = this.entries.filter((x) => !failed.has(x));
+                this.pending = [...batch, ...this.pending];
+                throw e;
+            }
+        });
+        this.writing = run.catch(() => undefined);
+        await run;
+    }
+
+    private async append(batch: Entry[]): Promise<void> {
         await this.ensureFolder();
         const path = this.logPath();
         const file = this.app.vault.getFileByPath(path);
         if (file) await this.app.vault.process(file, (text) => appendLog(text, this.device, batch));
         else await this.app.vault.create(path, newLog(this.device, batch));
-        this.entries = merge([this.entries, batch]);
     }
 
     /**
@@ -146,7 +170,7 @@ export class ProgressStore {
      * as `Biology/Biology.md` keeps its own summary. The suffix keeps a summary from sharing the note's name, which made
      * `[[Note]]` able to resolve to it.
      */
-    private summaryPath(deck: Deck): string {
+    summaryPath(deck: Deck): string {
         return normalizePath(`${this.dir()}/${deck.note ? `${deck.note.basename} (Flashy)` : `${deck.name} (notes)`}.md`);
     }
 

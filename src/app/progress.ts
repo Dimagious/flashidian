@@ -119,7 +119,7 @@ export class DeckProgress {
         return true;
     }
 
-    /** Writes the reviews, then each deck's numbers. */
+    /** Writes the reviews, then each deck's numbers; a deck whose summary fails is skipped with a warning. */
     async save(): Promise<void> {
         await this.store.flush();
         this.refresh();
@@ -127,7 +127,13 @@ export class DeckProgress {
         for (const deck of this.decks) {
             const paths = new Set(deck.files.map((f) => f.path));
             const own = this.items.filter((i) => paths.has(i.path));
-            if (own.length) await this.store.writeSummary(deck, stats(own.map((i) => i.state), now));
+            if (!own.length) continue;
+            // One summary that cannot be written (properties that do not parse) must not stop the decks after it.
+            try {
+                await this.store.writeSummary(deck, stats(own.map((i) => i.state), now));
+            } catch (e) {
+                console.warn(`Flashy: could not write the summary note ${this.store.summaryPath(deck)}, going on with the others`, e);
+            }
         }
     }
 }

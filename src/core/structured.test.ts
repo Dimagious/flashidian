@@ -413,4 +413,47 @@ describe("skipped headings", () => {
         expect(parseStructured(md, "headings", { skip: [] })).toEqual(parseStructured(md, "headings"));
         expect(parseStructured("---\ntitle: # Summary\n---\n## A\n\nb\n", "headings", { skip: ["Summary"] })).toHaveLength(1);
     });
+
+    it("noteCard drops a first heading that repeats the name as the old regex did, on one line", () => {
+        const old = (body: string, name: string): string => {
+            const h1 = /^#\s+(.+?)\s*#*\s*(\n|$)/.exec(body);
+            return h1?.[1] && h1[1].trim().toLowerCase() === name.toLowerCase() ? body.slice(h1[0].length).trim() : body;
+        };
+        const cases = [
+            "# Camel\nBody",
+            "# Camel #\nBody",
+            "# Camel ###  \nBody",
+            "#\tCamel\nBody",
+            "# camel\r\nBody",
+            "# Camel",
+            "# Camel   ",
+            "#   Camel   #   \nBody\n\nMore",
+            "# Other\nBody",
+            "# Camel extra\nBody",
+            "#Camel\nBody",
+            "## Camel\nBody",
+            "# # \nBody",
+            "Intro\n# Camel\nBody",
+        ];
+        for (const c of cases) {
+            const got = noteCard(c, "Front", "Camel");
+            const body = old(c.replace(/\r\n?/g, "\n").trim(), "Camel");
+            expect(got?.back ?? null, JSON.stringify(c)).toBe(body || null);
+        }
+    });
+
+    it("noteCard differs from the old regex in two accepted ways: a line of only #s after the title stays, an empty heading does not reach into the next line", () => {
+        // The old regex let `\s*#*` run over the newline and swallowed a following line of #s with the title.
+        expect(noteCard("# Camel\n#\nBody", "Front", "Camel")?.back).toBe("#\nBody");
+        expect(noteCard("# Ca\n\t ##\nBody", "Front", "Ca")?.back).toBe("##\nBody");
+        // A heading with no text on its line is no heading; the old `#\s+` crossed the newline to the next line.
+        expect(noteCard("# \nCa\nBody", "Front", "Ca")?.back).toBe("# \nCa\nBody".trim());
+    });
+
+    it("noteCard stays linear on a heading with a long run of spaces between words", () => {
+        const t0 = Date.now();
+        const card = noteCard(`# a${" ".repeat(2000)}b\nBody`, "Front", "Camel");
+        expect(Date.now() - t0).toBeLessThan(200);
+        expect(card?.back).toContain("Body");
+    });
 });

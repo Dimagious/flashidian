@@ -182,6 +182,14 @@ export default class FlashyPlugin extends Plugin {
      */
     private async importHistory(): Promise<void> {
         const t = strings();
+        // Seeds of an import that failed to write wait in the store: write them first, or they count as known history.
+        try {
+            await this.store.flush();
+        } catch (e) {
+            console.error("Flashy: the import failed", e);
+            new Notice(t.importFailed(e instanceof Error ? e.message : String(e)));
+            return;
+        }
         const states = await this.store.load();
         const { cards } = await this.collect(this.app.vault.getMarkdownFiles().sort((a, b) => a.path.localeCompare(b.path)));
         const plan = planImport(

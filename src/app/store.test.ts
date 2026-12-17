@@ -2,6 +2,7 @@ import type { App, TFile } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SeedEntry } from "../core/log";
 import type { Deck } from "./progress";
+import { DeckProgress } from "./progress";
 
 /** Just enough of `obsidian` for the store: paths and a flat `key: value` properties block. */
 vi.mock("obsidian", () => {
@@ -47,7 +48,7 @@ function props(content: string): Record<string, unknown> {
     return out;
 }
 
-function setup(initial: Record<string, string>) {
+function setup(initial: Record<string, string>, gate: Promise<void> = Promise.resolve()) {
     const files = new Map<string, Fake>();
     const add = (path: string, content: string): Fake => {
         const name = path.split("/").pop() ?? path;
@@ -78,7 +79,7 @@ function setup(initial: Record<string, string>) {
             getFileByPath: (p: string): Fake | null => files.get(p) ?? null,
             getFolderByPath: (): object => ({}),
             createFolder: async (): Promise<void> => undefined,
-            create: async (p: string, c: string): Promise<Fake> => add(p, c),
+            create: async (p: string, c: string): Promise<Fake> => (await gate, add(p, c)),
             cachedRead: async (f: Fake): Promise<string> => f.content,
             getFiles: (): Fake[] => [...files.values()],
             rename,
@@ -228,5 +229,79 @@ describe("seeds in the store", () => {
         t.store.unrecord("a");
         await t.store.flush();
         expect(t.store.current().get("a")?.fsrs.reps).toBe(4);
+    });
+});
+
+describe("flush", () => {
+    beforeEach(() => vi.stubGlobal("window", { setTimeout: (): number => 1, clearTimeout: (): void => undefined }));
+    afterEach(() => vi.unstubAllGlobals());
+    const grade = { at: new Date("2026-12-02T09:00:00.000Z"), key: "a", rating: 3 as const, back: "b" };
+
+    it("a flush with nothing pending waits for the write already in flight, and the review counts meanwhile", async () => {
+        let open: () => void = () => undefined;
+        const t = setup({}, new Promise<void>((r) => (open = r)));
+        t.store.record(grade);
+        const first = t.store.flush();
+        expect(t.store.current().get("a")?.fsrs.reps).toBe(1);
+        let second = false;
+        const waiting = t.store.flush().then(() => (second = true));
+        await new Promise((r) => setTimeout(r, 5));
+        expect(second).toBe(false);
+        expect(t.files.has("Flashy/log-abcd1234.md")).toBe(false);
+        open();
+        await Promise.all([first, waiting]);
+        expect(second).toBe(true);
+        expect(t.files.get("Flashy/log-abcd1234.md")?.content).toContain(" a ");
+    });
+
+    it("a failed write puts the batch back: the flush rejects, the next one writes it once, and nothing counts twice", async () => {
+        const t = setup({});
+        t.store.record(grade);
+        // The first write of the log fails: make the folder lookup throw once.
+        const failing = t.store as unknown as { ensureFolder: () => Promise<void> };
+        const real = failing.ensureFolder.bind(t.store);
+        failing.ensureFolder = vi.fn().mockRejectedValueOnce(new Error("disk full")).mockImplementation(real);
+        await expect(t.store.flush()).rejects.toThrow("disk full");
+        expect(t.files.has("Flashy/log-abcd1234.md")).toBe(false);
+        expect(t.store.current().get("a")?.fsrs.reps).toBe(1);
+        await t.store.flush();
+        const log = t.files.get("Flashy/log-abcd1234.md")?.content ?? "";
+        expect(log.split("\n").filter((l) => / a 3/.test(l))).toHaveLength(1);
+        expect(t.store.current().get("a")?.fsrs.reps).toBe(1);
+        expect((await t.store.load()).get("a")?.fsrs.reps).toBe(1);
+    });
+
+    it("two batches are appended in order to one log", async () => {
+        const t = setup({});
+        t.store.record(grade);
+        const a = t.store.flush();
+        t.store.record({ ...grade, key: "c", at: new Date("2026-12-02T09:01:00.000Z") });
+        await Promise.all([a, t.store.flush()]);
+        const log = t.files.get("Flashy/log-abcd1234.md")?.content ?? "";
+        expect(log.indexOf(" a ")).toBeGreaterThan(-1);
+        expect(log.indexOf(" c ")).toBeGreaterThan(log.indexOf(" a "));
+    });
+});
+
+describe("DeckProgress.save", () => {
+    beforeEach(() => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        vi.stubGlobal("window", { setTimeout: (): number => 1, clearTimeout: (): void => undefined });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("a summary that cannot be written is skipped with a warning and the later decks still get theirs", async () => {
+        const t = setup({ "Flashy/Bad (Flashy).md": "---\nthis is not: valid\nbroken line\n---\n" });
+        const file = (path: string, basename: string): TFile => ({ path, basename, extension: "md" }) as TFile;
+        const bad: Deck = { name: "Bad", files: [file("Decks/Bad.md", "Bad")], note: file("Decks/Bad.md", "Bad") };
+        const good: Deck = { name: "Good", files: [file("Decks/Good.md", "Good")], note: file("Decks/Good.md", "Good") };
+        const items = [
+            { card: { front: "q", back: "a", line: 0, end: 1 }, path: "Decks/Bad.md", deck: "Bad", id: { key: "k1", back: "b1" } },
+            { card: { front: "r", back: "s", line: 0, end: 1 }, path: "Decks/Good.md", deck: "Good", id: { key: "k2", back: "b2" } },
+        ];
+        const progress = new DeckProgress(items, [bad, good], t.store, () => 20);
+        await expect(progress.save()).resolves.toBeUndefined();
+        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("Flashy/Bad (Flashy).md"), expect.anything());
+        expect(props(t.files.get("Flashy/Good (Flashy).md")?.content ?? "")["flashy-total"]).toBe(1);
     });
 });

@@ -47,6 +47,8 @@ export class ReviewModal extends Modal {
     private busy = false;
     /** The grade of a card in flight, written on close if the modal shuts before the card leaves the screen. */
     private flying: Grade | null = null;
+    /** Counts flings, so a frame of a fling that `start()` cut short cannot commit into the next round. */
+    private flight = 0;
     private readonly t: Strings = strings();
     private readonly md = new Component();
     private readonly nodes = new Map<number, HTMLElement>();
@@ -154,6 +156,8 @@ export class ReviewModal extends Modal {
         const flip = btn("mod-cta", "refresh-cw", this.t.answer, this.t.answer, () => this.flip());
         const yes = btn("is-keep", "chevron-right", this.t.keep, this.t.keep, () => this.fling(1), true);
         const shuf = btn("is-small", "shuffle", this.t.shuffle, null, () => {
+            // A card still flying belongs to this order: its grade is written when it lands.
+            if (this.busy) return;
             this.shuffled = !this.shuffled;
             shuf.toggleClass("is-active", this.shuffled);
             this.start(this.session.items.slice(), this.kind);
@@ -472,6 +476,8 @@ export class ReviewModal extends Modal {
         const side = this.prefs.side();
         this.answerFirst = new Set(this.session.items.filter(() => answerFirst(side)));
         this.busy = false;
+        this.flying = null;
+        this.flight++;
         this.layout();
         this.hud();
     }
@@ -639,6 +645,7 @@ export class ReviewModal extends Modal {
         if (!el || this.busy) return;
         this.busy = true;
         this.flying = dir > 0 ? "keep" : "repeat";
+        const flight = ++this.flight;
         vx = dir * Math.max(Math.abs(vx), 1.6);
         vy = Math.max(-1, Math.min(1, vy));
         el.addClass("is-live");
@@ -652,7 +659,7 @@ export class ReviewModal extends Modal {
             x += vx * dt;
             y += vy * dt;
             this.pose(el, x, y);
-            if (!this.flying) return;
+            if (!this.flying || flight !== this.flight) return;
             if (Math.abs(x) > limit) return this.commit(dir > 0 ? "keep" : "repeat");
             window.requestAnimationFrame(step);
         };
